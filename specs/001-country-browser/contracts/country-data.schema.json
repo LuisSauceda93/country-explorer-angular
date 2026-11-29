@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://country-explorer-angular.local/schemas/country-data.schema.json",
+  "title": "Datos locales de países de Country Explorer",
+  "description": "Conjunto reducido de países con atribución ODbL incluido con la aplicación.",
+  "type": "object",
+  "required": [
+    "source",
+    "sourceRevision",
+    "retrievedAt",
+    "license",
+    "licenseUrl",
+    "countries"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "source": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1
+    },
+    "sourceRevision": {
+      "type": "string",
+      "minLength": 7
+    },
+    "retrievedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "license": {
+      "const": "ODbL-1.0"
+    },
+    "licenseUrl": {
+      "const": "https://opendatacommons.org/licenses/odbl/1-0/"
+    },
+    "countries": {
+      "type": "array",
+      "minItems": 4,
+      "items": {
+        "$ref": "#/$defs/country"
+      }
+    }
+  },
+  "$defs": {
+    "country": {
+      "type": "object",
+      "required": ["cca2", "cca3", "name", "languages"],
+      "additionalProperties": false,
+      "properties": {
+        "cca2": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "cca3": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "name": {
+          "type": "object",
+          "required": ["common"],
+          "additionalProperties": false,
+          "properties": {
+            "common": {
+              "type": "string",
+              "minLength": 1
+            },
+            "official": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "translations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "spa": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "common": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "region": {
+          "type": ["string", "null"]
+        },
+        "subregion": {
+          "type": "string"
+        },
+        "capital": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "population": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "area": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "languages": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^[a-z]{3}$"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
