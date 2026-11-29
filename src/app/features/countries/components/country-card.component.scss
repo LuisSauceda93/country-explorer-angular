@@ -1,0 +1,141 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.country-row {
+  align-items: center;
+  border-bottom: 1px solid var(--border-strong);
+  display: grid;
+  gap: 0.6rem;
+  grid-template-columns: minmax(0, 1fr) 2.5rem 1.5rem;
+  min-height: 5.15rem;
+  padding: 0.75rem 0.1rem;
+}
+
+.country-link {
+  align-items: center;
+  color: var(--text);
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 3rem minmax(0, 1fr);
+  min-width: 0;
+  text-decoration: none;
+}
+
+.country-link:hover strong,
+.row-arrow:hover {
+  color: var(--accent-strong);
+}
+
+.country-row:hover {
+  background: #fbfcfc;
+}
+
+.flag {
+  align-items: center;
+  display: flex;
+  font-size: 2.2rem;
+  height: 3rem;
+  justify-content: center;
+  width: 3rem;
+}
+
+.country-copy {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.country-copy strong {
+  font-size: 1rem;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.country-copy > span {
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.country-copy [aria-hidden='true'] {
+  padding: 0 0.1rem;
+}
+
+.bookmark-button,
+.row-arrow {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  color: #77818d;
+  display: flex;
+  height: 2.5rem;
+  justify-content: center;
+  padding: 0;
+  width: 2.5rem;
+}
+
+.bookmark-button {
+  border-radius: 0.5rem;
+  cursor: pointer;
+}
+
+.bookmark-button:hover,
+.row-arrow:hover {
+  color: var(--accent-strong);
+}
+
+.bookmark-button svg {
+  fill: none;
+  height: 1.3rem;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  width: 1.3rem;
+}
+
+.bookmark-button svg.saved {
+  fill: #fff2ec;
+  color: #c7774f;
+}
+
+.row-arrow {
+  color: var(--text);
+  text-decoration: none;
+  width: 1.5rem;
+}
+
+.row-arrow svg {
+  height: 1.15rem;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  width: 1.15rem;
+}
+
+@media (max-width: 430px) {
+  .country-row {
+    gap: 0.2rem;
+    grid-template-columns: minmax(0, 1fr) 2.5rem 1.3rem;
+  }
+
+  .country-link {
+    gap: 0.6rem;
+    grid-template-columns: 2.6rem minmax(0, 1fr);
+  }
+
+  .flag {
+    font-size: 1.8rem;
+    width: 2.6rem;
+  }
+
+  .row-arrow {
+    width: 1.3rem;
+  }
+}

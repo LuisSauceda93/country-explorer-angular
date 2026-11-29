@@ -1,0 +1,39 @@
+<article class="country-row">
+  <a
+    class="country-link"
+    [routerLink]="['/countries', country().code]"
+    [queryParams]="query() ? { q: query() } : null"
+    [attr.aria-label]="'Ver detalles de ' + country().commonName"
+  >
+    <span class="flag" aria-hidden="true">{{ country().flagEmoji }}</span>
+    <span class="country-copy">
+      <strong>{{ country().commonName }}</strong>
+      <span>
+        {{ country().region ?? 'Región no disponible' }}
+        @if (formatPopulation(country().population); as population) {
+          <span aria-hidden="true"> · </span>Población: {{ population }}
+        }
+      </span>
+    </span>
+  </a>
+
+  @if (showFavoriteToggle()) {
+    <button
+      class="bookmark-button"
+      type="button"
+      [attr.aria-label]="isFavorite() ? 'Quitar ' + country().commonName + ' de favoritos' : 'Guardar ' + country().commonName + ' en favoritos'"
+      [attr.aria-pressed]="isFavorite()"
+      (click)="toggleFavorite()"
+    >
+      <svg viewBox="0 0 24 24" [class.saved]="isFavorite()" aria-hidden="true">
+        <path d="M6.5 4.75h11a1 1 0 0 1 1 1v14l-6.5-4.1-6.5 4.1v-14a1 1 0 0 1 1-1Z" />
+      </svg>
+    </button>
+  }
+
+  <span class="row-arrow" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m9 5 7 7-7 7" />
+    </svg>
+  </span>
+</article>

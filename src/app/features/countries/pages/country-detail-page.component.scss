@@ -1,0 +1,150 @@
+.back-link {
+  color: var(--accent-strong);
+  display: inline-block;
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.country-hero {
+  align-items: center;
+  background: linear-gradient(120deg, #e6f2ef 0%, #f6f8fb 72%);
+  border: 1px solid #d2e7e2;
+  border-radius: 1.4rem;
+  display: flex;
+  gap: 1.6rem;
+  min-height: 15rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.hero-flag {
+  align-items: center;
+  background: white;
+  border-radius: 1.2rem;
+  box-shadow: var(--shadow);
+  display: flex;
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  height: clamp(7rem, 16vw, 11rem);
+  justify-content: center;
+  min-width: clamp(7rem, 16vw, 11rem);
+}
+
+.hero-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.hero-copy .eyebrow {
+  margin-bottom: 0.55rem;
+}
+
+.english-name {
+  color: var(--muted);
+  margin: 0.65rem 0 0;
+}
+
+.favorite-button {
+  align-items: center;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  color: var(--text);
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 0.5rem;
+  min-height: 2.9rem;
+  padding: 0.75rem 1rem;
+  white-space: nowrap;
+}
+
+.favorite-button span {
+  color: #b03f52;
+  font-size: 1.2rem;
+}
+
+.facts-section {
+  margin-top: 3rem;
+}
+
+.section-title {
+  margin-bottom: 1rem;
+}
+
+.facts-grid {
+  display: grid;
+  gap: 0.85rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+
+.fact-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  min-height: 6rem;
+  padding: 1.1rem;
+}
+
+.fact-card dt {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.fact-card dd {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+  .country-hero {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .hero-copy {
+    min-width: calc(100% - 9rem);
+  }
+
+  .favorite-button {
+    margin-left: auto;
+  }
+
+  .facts-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .country-hero {
+    gap: 1rem;
+  }
+
+  .hero-flag {
+    height: 5rem;
+    min-width: 5rem;
+  }
+
+  .hero-copy {
+    min-width: calc(100% - 6rem);
+  }
+
+  .favorite-button {
+    margin-left: 0;
+  }
+
+  .facts-grid {
+    grid-template-columns: 1fr;
+  }
+}

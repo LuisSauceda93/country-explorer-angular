@@ -1,6 +1,6 @@
 # Tareas: Navegador de países y similares
 
-**Entrada**: Documentos de diseño de `specs/001-country-browser/`  
+**Entrada**: Documentos de diseño de `specs/001-country-browser/`
 **Prerrequisitos**: `plan.md`, `spec.md`, `research.md`, `data-model.md`, `contracts/`
 
 **Pruebas**: No se incluyen tareas de pruebas automatizadas porque no se solicitaron. El recorrido
@@ -11,11 +11,11 @@ implementación.
 
 ## Fase 1: Preparación (infraestructura compartida)
 
-**Propósito**: Preparar el recurso de datos con licencia y la configuración de alojamiento estático.
+**Propósito**: Verificar la fuente en vivo, preparar su atribución y configurar el alojamiento.
 
-- [ ] T001 Preparar el conjunto reducido de países a partir de `mledoze/countries` y registrar su revisión exacta y fecha/hora de descarga en `public/data/countries.json`; incluir solo los campos definidos en `specs/001-country-browser/contracts/country-data.schema.json`, asegurar que los códigos `cca2` y `cca3` sean únicos y conservar toda atribución de la fuente.
-- [ ] T002 Agregar el aviso completo de licencia ODbL-1.0 y la atribución de la fuente junto al conjunto de datos en `public/data/LICENSE-ODbL-1.0.txt`; no incluir imágenes de banderas de la fuente.
-- [ ] T003 [P] Configurar Firebase Hosting en `firebase.json` para publicar `dist/country-explorer-angular/browser` y redirigir las rutas de la aplicación a `/index.html`.
+- [ ] T001 Verificar la respuesta de `GET https://countries.dev/countries?fields=name,translations,alpha2Code,alpha3Code,flag,region,subregion,capital,population,area,languages`, ajustar `specs/001-country-browser/contracts/country-data.schema.json` a la forma real y registrar en `README.md` la licencia y atribución publicadas por el proveedor.
+- [x] T002 Agregar en `src/app/app.html` un enlace visible de atribución a `countries.dev` y su documentación; no descargar ni redistribuir imágenes de banderas.
+- [x] T003 [P] Configurar Firebase Hosting en `firebase.json` para publicar `dist/country-explorer-angular/browser` y redirigir las rutas de la aplicación a `/index.html`.
 
 ---
 
@@ -24,11 +24,11 @@ implementación.
 **Propósito**: Preparar los datos de países tipados, el estado de carga y la estructura de rutas
 antes de los recorridos de usuario.
 
-- [ ] T004 Definir los tipos normalizados de `Country`, registro de origen y estado de carga del directorio en `src/app/core/data/country.model.ts`, siguiendo `specs/001-country-browser/data-model.md`.
-- [ ] T005 Configurar `HttpClient` en `src/app/app.config.ts` para cargar el recurso de datos incluido.
-- [ ] T006 Implementar el servicio de datos de países en `src/app/core/data/country-data.service.ts` para cargar `/data/countries.json` una sola vez, normalizar los valores de origen, derivar nombres para mostrar en español y emojis de banderas, y exponer estados tipados de carga/error/listo.
-- [ ] T007 [P] Agregar la estructura compartida de la aplicación y las rutas de países con carga diferida en `src/app/app.ts`, `src/app/app.html` y `src/app/app.routes.ts`; incluir `/countries`, `/countries/:cca3`, `/favorites`, una redirección desde la raíz y una ruta de página no encontrada.
-- [ ] T008 [P] Agregar tipografía global, estilos `focus-visible`, tokens de color con contraste adecuado y valores iniciales de diseño adaptable en `src/styles.scss`.
+- [x] T004 Definir los tipos normalizados de `Country`, registro de origen y estado de carga del directorio en `src/app/core/data/country.model.ts`, siguiendo `specs/001-country-browser/data-model.md`.
+- [x] T005 Configurar `HttpClient` en `src/app/app.config.ts` para realizar solicitudes HTTPS a `countries.dev`.
+- [x] T006 Implementar el servicio de datos de países en `src/app/core/data/country-data.service.ts` para solicitar una vez `https://countries.dev/countries?fields=name,translations,alpha2Code,alpha3Code,flag,region,subregion,capital,population,area,languages`, validar y normalizar la respuesta, derivar nombres para mostrar en español y exponer estados tipados de carga/error/listo. Manejar errores HTTP, incluidos `429`, con opción para reintentar.
+- [x] T007 [P] Agregar la estructura compartida de la aplicación y las rutas de países con carga diferida en `src/app/app.ts`, `src/app/app.html` y `src/app/app.routes.ts`; incluir `/countries`, `/countries/:cca3`, `/favorites`, una redirección desde la raíz y una ruta de página no encontrada.
+- [x] T008 [P] Agregar tipografía global, estilos `focus-visible`, tokens de color con contraste adecuado y valores iniciales de diseño adaptable en `src/styles.scss`.
 
 **Punto de control**: El recurso de datos, el modelo normalizado y la estructura de rutas están
 listos para las historias de usuario.
@@ -44,10 +44,10 @@ abrir un resultado y confirmar que aparezca el detalle disponible del país.
 
 ### Implementación
 
-- [ ] T009 [P] [US1] Crear una tarjeta accesible de país con nombre, región, emoji de bandera derivado y enlace al detalle en `src/app/features/countries/components/country-card.component.ts`, `src/app/features/countries/components/country-card.component.html` y `src/app/features/countries/components/country-card.component.scss`.
-- [ ] T010 [US1] Crear la página del directorio con búsqueda etiquetada, resultados y estados de carga/error/reintento/sin resultados en `src/app/features/countries/pages/country-list-page.component.ts`, `src/app/features/countries/pages/country-list-page.component.html` y `src/app/features/countries/pages/country-list-page.component.scss`.
-- [ ] T011 [US1] Agregar a `src/app/core/data/country-data.service.ts` una búsqueda en memoria que ignore acentos y mayúsculas en nombres comunes en español e inglés; recortar espacios externos, mantener resultados alfabéticamente estables y cumplir la meta de 300 ms después de cargar.
-- [ ] T012 [US1] Crear la página de detalle para el parámetro de ruta `cca3`, mostrando capital, región, subregión, población, área e idiomas disponibles, con un estado de país no encontrado y una forma de regresar sin perder inesperadamente la búsqueda activa, en `src/app/features/countries/pages/country-detail-page.component.ts`, `src/app/features/countries/pages/country-detail-page.component.html` y `src/app/features/countries/pages/country-detail-page.component.scss`.
+- [x] T009 [P] [US1] Crear una tarjeta accesible de país con nombre, región, emoji de bandera recibido y enlace al detalle en `src/app/features/countries/components/country-card.component.ts`, `src/app/features/countries/components/country-card.component.html` y `src/app/features/countries/components/country-card.component.scss`.
+- [x] T010 [US1] Crear la página del directorio con búsqueda etiquetada, resultados y estados de carga/error/reintento/sin resultados en `src/app/features/countries/pages/country-list-page.component.ts`, `src/app/features/countries/pages/country-list-page.component.html` y `src/app/features/countries/pages/country-list-page.component.scss`.
+- [ ] T011 [US1] Agregar a `src/app/core/data/country-data.service.ts` una búsqueda en memoria por nombre, capital o región que ignore acentos y mayúsculas; recortar espacios externos y mantener resultados alfabéticamente estables. Registrar en `specs/001-country-browser/quickstart.md` la medición de 20 búsquedas en una compilación de producción, el navegador/dispositivo y que al menos 19 actualicen resultados en menos de 300 ms.
+- [x] T012 [US1] Crear la página de detalle para el parámetro de ruta `cca3`, mostrando capital, región, subregión, población, área e idiomas disponibles, con un estado de país no encontrado y una forma de regresar sin perder inesperadamente la búsqueda activa, en `src/app/features/countries/pages/country-detail-page.component.ts`, `src/app/features/countries/pages/country-detail-page.component.html` y `src/app/features/countries/pages/country-detail-page.component.scss`.
 
 **Punto de control**: La persona visitante puede encontrar y consultar cualquier país o volver al
 directorio.
@@ -63,10 +63,10 @@ aparezcan otros tres países ordenados por puntuación estable, con los rasgos c
 
 ### Implementación
 
-- [ ] T013 [US2] Implementar el cálculo puro de similitud en `src/app/core/similarity/country-similarity.service.ts` usando región 30%, cantidad de idiomas 20%, población 25% y área 25%; aplicar `log1p` y normalización min-max a población/área, tratar como no disponibles los valores numéricos iguales a cero o ausentes y los idiomas vacíos, normalizar de nuevo las ponderaciones restantes y excluir el país seleccionado.
-- [ ] T014 [US2] Agregar en `src/app/core/similarity/country-similarity.service.ts` un desempate estable por nombre común en español y `cca3`; devolver hasta tres candidatos con las razones disponibles más relevantes.
-- [ ] T015 [P] [US2] Crear una tarjeta/lista de países similares que muestre la puntuación y explicaciones sencillas en español, sin ocultar casos de datos faltantes, en `src/app/features/countries/components/similar-countries.component.ts`, `src/app/features/countries/components/similar-countries.component.html` y `src/app/features/countries/components/similar-countries.component.scss`.
-- [ ] T016 [US2] Integrar la lista de países similares en `src/app/features/countries/pages/country-detail-page.component.html` y `src/app/features/countries/pages/country-detail-page.component.ts`; mostrar un mensaje útil si hay menos de tres candidatos disponibles.
+- [x] T013 [US2] Implementar el cálculo puro de similitud en `src/app/core/similarity/country-similarity.service.ts` con cuatro rasgos de 25%: región (1 si coincide, 0 si difiere), cantidad de idiomas (`1 - diferencia absoluta / cantidad máxima del conjunto`), población y área (aplicar `log1p`, min-max global y similitud `1 - diferencia absoluta normalizada`). Si un rango numérico es constante, sus valores disponibles puntúan 1; omitir valores ausentes, cero o no finitos y renormalizar los pesos disponibles. Excluir al país consultado y a los candidatos sin ningún rasgo compartido disponible.
+- [x] T014 [US2] Agregar en `src/app/core/similarity/country-similarity.service.ts` un desempate estable por nombre común en español y `alpha3Code`; devolver hasta tres candidatos y ordenar las razones por contribución ponderada descendente.
+- [x] T015 [P] [US2] Crear una tarjeta/lista de países similares que muestre la puntuación y explicaciones sencillas en español, sin ocultar casos de datos faltantes, en `src/app/features/countries/components/similar-countries.component.ts`, `src/app/features/countries/components/similar-countries.component.html` y `src/app/features/countries/components/similar-countries.component.scss`.
+- [x] T016 [US2] Integrar la lista de países similares en `src/app/features/countries/pages/country-detail-page.component.html` y `src/app/features/countries/pages/country-detail-page.component.ts`; mostrar un mensaje útil si hay menos de tres candidatos disponibles.
 
 **Punto de control**: El detalle del país cumple el requisito principal de la evaluación de
 mostrar tres países similares.
@@ -82,8 +82,8 @@ repositorio y localizar la explicación requerida sobre el uso de IA.
 
 ### Implementación
 
-- [ ] T017 [US3] Actualizar `README.md` con el alcance y los supuestos, la arquitectura, la desviación de fuente de datos y atribución ODbL, las limitaciones y la explicación de que las reglas de seguridad de bases de datos no aplican porque la aplicación no usa una base de datos de Firebase.
-- [ ] T018 [US3] Documentar en `README.md` los pasos de instalación limpia, ejecución local, compilación de producción y Firebase Hosting, sin requerir credenciales confirmadas en el repositorio.
+- [x] T017 [US3] Actualizar `README.md` con el alcance y los supuestos, la arquitectura, el uso de `countries.dev`, la atribución y desviación respecto a REST Countries, las limitaciones y la explicación de que no aplican reglas de bases de datos Firebase.
+- [x] T018 [US3] Documentar en `README.md` los pasos de instalación limpia, ejecución local, compilación de producción y Firebase Hosting, sin requerir credenciales confirmadas en el repositorio.
 
 **Punto de control**: El repositorio explica el alcance evaluado, la elección de datos y la
 configuración reproducible.
@@ -99,10 +99,10 @@ que aparezca el estado vacío.
 
 ### Implementación
 
-- [ ] T019 [US4] Implementar un servicio de favoritos en `src/app/core/favorites/favorites.service.ts` que guarde códigos ISO alpha-3 únicos bajo una clave versionada del almacenamiento local, valide los códigos cargados con el conjunto de datos y tolere almacenamiento malformado o no disponible.
-- [ ] T020 [US4] Agregar un control accesible para marcar favoritos con etiquetas de guardado/no guardado en `src/app/features/countries/pages/country-detail-page.component.ts` y `src/app/features/countries/pages/country-detail-page.component.html`.
-- [ ] T021 [US4] Crear la página de favoritos en `src/app/features/countries/pages/favorites-page.component.ts`, `src/app/features/countries/pages/favorites-page.component.html` y `src/app/features/countries/pages/favorites-page.component.scss`; incluir la opción para quitar favoritos y un estado vacío con enlace al directorio.
-- [ ] T022 [US4] Agregar enlaces de navegación en español para el directorio y Favoritos en `src/app/app.html`, con anuncio de la ruta actual y estilos de foco visibles.
+- [x] T019 [US4] Implementar un servicio de favoritos en `src/app/core/favorites/favorites.service.ts` que guarde códigos ISO alpha-3 únicos bajo una clave versionada del almacenamiento local, valide los códigos cargados con el conjunto de datos y tolere almacenamiento malformado o no disponible.
+- [x] T020 [US4] Agregar un control accesible para marcar favoritos con etiquetas de guardado/no guardado en `src/app/features/countries/pages/country-detail-page.component.ts` y `src/app/features/countries/pages/country-detail-page.component.html`.
+- [x] T021 [US4] Crear la página de favoritos en `src/app/features/countries/pages/favorites-page.component.ts`, `src/app/features/countries/pages/favorites-page.component.html` y `src/app/features/countries/pages/favorites-page.component.scss`; incluir la opción para quitar favoritos y un estado vacío con enlace al directorio.
+- [x] T022 [US4] Agregar enlaces de navegación en español para el directorio y Favoritos en `src/app/app.html`, con anuncio de la ruta actual y estilos de foco visibles.
 
 **Punto de control**: Los favoritos sobreviven a una recarga en el mismo navegador y se pueden
 administrar desde el detalle o la lista.
@@ -113,10 +113,11 @@ administrar desde el detalle o la lista.
 
 **Propósito**: Cumplir los requisitos de entrega, accesibilidad, procedencia y documentación.
 
-- [ ] T023 Agregar un enlace visible de atribución de datos y descripciones accesibles de banderas en `src/app/app.html` y `src/app/features/countries/components/country-card.component.html`.
+- [x] T023 Agregar descripciones accesibles de banderas en `src/app/features/countries/components/country-card.component.html`; el emoji recibido se trata como decorativo cuando el nombre del país ya aporta esa información.
 - [ ] T024 Afinar los diseños adaptables y revisar cada ruta/estado según teclado, foco, nombres accesibles, contraste WCAG AA y el requisito axe del repositorio en `src/styles.scss` y los estilos de `src/app/features/countries/`.
-- [ ] T025 Completar en `README.md` la sección "Uso de IA" con 5–8 viñetas sobre dónde ayudó la IA, sugerencias aceptadas o reescritas, riesgos y mitigaciones, enfoque de prompts y aprendizajes tras finalizar la implementación.
+- [x] T025 Completar en `README.md` la sección "Uso de IA" con 5–8 viñetas sobre dónde ayudó la IA, sugerencias aceptadas o reescritas, riesgos y mitigaciones, enfoque de prompts y aprendizajes tras finalizar la implementación.
 - [ ] T026 Desplegar la aplicación terminada en el proyecto Firebase seleccionado por la persona usuaria y registrar su URL pública en `README.md`; esta tarea requiere seleccionar el proyecto y completar la autenticación de Firebase.
+- [x] T027 [US1] Agregar filtros accesibles por región que se combinen con la búsqueda del directorio en `src/app/features/countries/pages/country-list-page.component.ts` y `src/app/features/countries/pages/country-list-page.component.html`.
 
 ## Dependencias y orden de ejecución
 
@@ -164,7 +165,7 @@ similares con explicaciones y una entrega reproducible. Los favoritos tienen pri
 orden de implementación, pero el encargo los requiere y deben completarse antes del despliegue
 final.
 
-1. Preparar el conjunto reducido con licencia y la configuración de Hosting.
+1. Verificar los campos de `countries.dev`, confirmar su atribución y preparar Hosting.
 2. Crear el modelo normalizado, el cargador y la estructura de rutas con carga diferida.
 3. Completar US1 y luego US2; usar los escenarios manuales de `quickstart.md` como guía de
    aceptación.

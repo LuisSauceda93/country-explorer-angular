@@ -1,7 +1,7 @@
 # Lista de verificación de calidad de la especificación: Navegador de países y similares
 
-**Propósito**: Validar la integridad y calidad de la especificación antes de planificar  
-**Creada**: 2026-11-28  
+**Propósito**: Validar la integridad y calidad de la especificación antes de planificar
+**Creada**: 2026-11-28
 **Funcionalidad**: [spec.md](../spec.md)
 
 ## Calidad del contenido
@@ -27,8 +27,8 @@
 - [x] Los requisitos funcionales tienen escenarios de aceptación relacionados
 - [x] Las historias cubren búsqueda/detalle, similitud explicable, entrega reproducible y favoritos
 - [x] Los criterios de éxito se pueden verificar al completar el producto
-- [x] El plan elige `mledoze/countries` bajo ODbL-1.0 y documenta la desviación de la API REST
-  Countries alojado; el README debe mantener la atribución
+- [x] El plan elige la API `countries.dev`, documenta que sustituye la API REST Countries indicada
+  en el reto y exige atribución visible en el README y la aplicación.
 
 ## Notas
 

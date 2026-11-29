@@ -1,102 +1,110 @@
 # Investigación: Navegador de países y similares
 
-**Funcionalidad**: [spec.md](spec.md)  
-**Fecha**: 2026-11-28
+**Funcionalidad**: [spec.md](spec.md)
+**Fecha**: 2026-11-29
 
 ## Decisiones
 
-### Fuente de datos de países
+### Fuente de datos
 
-* **Decisión**: Incluir un conjunto JSON reducido derivado de `mledoze/countries`
-  (`world-countries`) bajo sus términos ODbL-1.0. Registrar la revisión/fecha de la fuente, incluir
-  la licencia de la base de datos y la atribución requerida, y mantener el conjunto claramente
-  separado del código de la aplicación. No copiar al repositorio respuestas de REST Countries
-  alojado.
-* **Justificación**: Respeta la preferencia de evitar un backend y se ajusta al tiempo de
-  evaluación. El servicio alojado actual de REST Countries requiere una clave API bearer; sus
-  términos permiten el uso dentro de productos, pero limitan la caché a tres días y prohíben
-  conservar una copia completa. Una clave incluida en el navegador también sería visible. Firebase
-  Functions mantendría la clave en el servidor, pero su despliegue requiere el plan Blaze y agrega
-  configuración fuera de la entrega requerida en Firebase Hosting.
-* **Alternativas consideradas**:
-  - REST Countries v5 oficial mediante una Firebase HTTPS Function y Secret Manager: coincide mejor
-    con la fuente indicada y mantiene las credenciales fuera del navegador, pero agrega un backend
-    y requiere Blaze para desplegar.
-  - Llamadas directas a la API oficial desde Angular: descartadas porque la clave API se incluiría
-    en el paquete del navegador.
-  - Copia local tomada de la API oficial alojada: descartada porque el servicio actual limita la
-    caché de respuestas a tres días y prohíbe expresamente conservar una copia completa.
-  - La API alojada antigua `/v3.1`: descartada porque el proyecto indica que sus endpoints ya no
-    están activos.
+- **Decisión**: Consultar `countries.dev` directamente desde el navegador mediante
+  `GET https://countries.dev/countries?fields=name,translations,alpha2Code,alpha3Code,flag,region,subregion,capital,population,area,languages`.
+- **Justificación**: El endpoint de lista entrega los países en una sola respuesta y permite elegir
+  campos. La documentación declara que no requiere clave y permite solicitudes desde el navegador
+  mediante CORS; esto evita Firebase Functions, un secreto en el frontend y un archivo de datos
+  que mantener.
+- **Uso**: Cargar la lista una vez por sesión, normalizarla en el servicio de datos y reutilizarla
+  en memoria para búsqueda, detalle y cálculo de similitud. La caché HTTP del navegador puede
+  respetar las cabeceras que entrega el proveedor.
+- **Alternativas consideradas**:
+  - REST Countries alojado: es la fuente mencionada en el reto, pero su servicio actual requiere
+    clave y tiene restricciones de uso/caché documentadas; se descarta para evitar clave y proxy.
+  - Copia local derivada de `mledoze/countries`: se descarta al elegir consumo en vivo y evitar
+    mantener un snapshot/licencia de base de datos distribuido con la aplicación.
+  - Una consulta `/alpha/{code}` por cada detalle: se descarta como estrategia principal porque
+    las similitudes necesitan comparar el país con el conjunto completo; se usará una consulta de
+    lista por sesión.
 
-### Conjunto de datos abierto y atribución
+### Contrato y atribución
 
-* **Decisión**: Usar solo los campos que necesita la aplicación: identificadores ISO alpha-2 y
-  alpha-3, nombres comunes en español, región/subregión, capital, población, área e idiomas.
-  Conservar la atribución ODbL y el aviso de licencia junto a los datos y en el README. Generar el
-  emoji de bandera a partir del código alpha-2 en vez de redistribuir imágenes.
-* **Justificación**: El conjunto de origen proporciona los datos de países y las traducciones al
-  español requeridas. Su base de datos tiene licencia ODbL-1.0, que exige avisos y compartir bajo
-  los mismos términos las bases derivadas de uso público. Su README indica que las imágenes de
-  banderas no están cubiertas por ODbL, por lo que el proyecto evita copiarlas.
-* **Alternativas consideradas**: Obtener datos en tiempo de ejecución de la API REST Countries
-  alojada o usar su CDN de banderas. Estas opciones se acercan más al nombre de la prueba, pero
-  requieren la credencial de API y conexión continua; para evitar exponer la clave, las llamadas
-  en tiempo de ejecución requieren un proxy backend.
+- **Decisión**: Solicitar explícitamente solo los campos que usa la interfaz y definir un contrato
+  para la respuesta de lista en `contracts/country-data.schema.json`. Normalizar `name` como nombre
+  común de respaldo, `translations.spa.common` como nombre preferido cuando esté disponible, y
+  `flag` como emoji de bandera.
+- **Atribución**: El sitio actual de `countries.dev` identifica los datos geográficos como
+  procedentes de GeoNames bajo CC BY 4.0. Mostrar esa atribución y enlaces a ambas fuentes en el
+  README y la aplicación. La implementación consume los datos en vivo y no guardará ni redistribuirá
+  una copia local de la respuesta completa.
+- **Alternativas consideradas**: Descargar imágenes de banderas desde el campo `flags`; se elige
+  mostrar el emoji `flag` incluido en la respuesta para no depender de otra solicitud ni copiar
+  recursos gráficos.
 
 ### Cálculo de similitud
 
-* **Decisión**: Calcular una puntuación determinista de similitud de 0–100 usando cuatro rasgos:
-  misma región (30%), similitud en cantidad de idiomas (20%), similitud de población (25%) y
-  similitud de área (25%). Aplicar `log1p` antes de normalizar población y área dentro del rango
-  del conjunto de datos. Comparar la cantidad de idiomas con el máximo del conjunto. Tratar como
-  no disponibles la población o área igual a cero o faltante y un objeto de idiomas vacío; omitir
-  ese rasgo y normalizar de nuevo las ponderaciones restantes. Excluir al país seleccionado.
-  Resolver empates por nombre común en español y luego por código ISO alpha-3.
-* **Justificación**: La puntuación usa cuatro rasgos aprobados para la evaluación, evita el sesgo
-  de magnitud directa y se puede explicar para cada país sin agregar una biblioteca de gráficas.
-* **Alternativas consideradas**: Similitud Jaccard de conjuntos de idiomas y distancia geográfica;
-  ambas agregan complejidad o cambian los rasgos solicitados sin mejorar el MVP acotado.
+- **Decisión**: Comparar cuatro rasgos con igual peso (25% cada uno): región, cantidad de idiomas,
+  población y área.
+- Región: 1 si ambos países tienen la misma región; 0 si tienen regiones distintas. Si una región
+  falta, omitir este rasgo.
+- Cantidad de idiomas: `1 - abs(cantidadA - cantidadB) / cantidadMáximaDelConjunto`. Si la lista de
+  idiomas de cualquiera de los países está vacía o falta, omitir este rasgo.
+- Población y área: tratar cero, valor faltante o no finito como no disponible. Para valores
+  válidos, aplicar `log1p` y min-max sobre todos los datos válidos del conjunto; después calcular
+  `1 - abs(valorNormalizadoA - valorNormalizadoB)`. Si el mínimo y máximo coinciden, los valores
+  disponibles de ese rasgo tienen similitud 1.
+- Puntuación: calcular la media ponderada de los rasgos disponibles y expresarla de 0 a 100. Si
+  un rasgo falta en cualquiera de los dos países, excluirlo y renormalizar los pesos restantes.
+  Un candidato es comparable si comparte al menos un rasgo disponible con el país seleccionado;
+  excluirlo si no comparte ninguno. Excluir también el país consultado y desempatar por nombre
+  común en español, luego por `alpha3Code`.
+- **Justificación**: El reto pide elegir de 3 a 5 rasgos, pero no impone pesos ni una fórmula. Los
+  pesos iguales evitan introducir una preferencia arbitraria. Las transformaciones acotan las
+  diferencias y permiten explicar cada sugerencia con valores observables.
+- **Alternativas consideradas**: Ponderaciones distintas entre región, idioma, población y área;
+  se descartan porque no hay evidencia en el reto para privilegiar un rasgo.
 
-### Persistencia local
+### Favoritos locales
 
-* **Decisión**: Guardar solo códigos ISO alpha-3 en el almacenamiento local del navegador;
-  validarlos y eliminar duplicados al leerlos. No se necesita cuenta de usuario ni base de datos
-  remota.
-* **Justificación**: El encargo permite almacenamiento local para favoritos y esto cumple el
-  requisito de persistencia sin backend.
-* **Alternativas consideradas**: Firestore, descartado por el límite de tiempo, ya que los
-  favoritos son privados de un navegador y no requieren sincronización.
+- **Decisión**: Guardar solo códigos ISO alpha-3 en `localStorage`; validar y quitar duplicados al
+  leerlos. No se necesita una cuenta ni una base de datos remota.
+- **Justificación**: El reto permite persistencia local y así se evita agregar backend e
+  infraestructura.
+- **Alternativas consideradas**: Firestore, descartado por el tiempo disponible y porque no se
+  requiere sincronización entre dispositivos.
 
 ## Fuentes
 
-- Documentación oficial de REST Countries, endpoint v5 actual y requisito de clave bearer:
-  <https://restcountries.com/docs/countries>
-- Términos oficiales de REST Countries, límite de caché de 3 días, prohibición de copias completas y atribución:
-  <https://restcountries.com/legal/terms-of-service>
-- Repositorio oficial de REST Countries; sus endpoints alojados antiguos están inactivos:
-  <https://github.com/restcountries/restcountries>
-- Referencia de campos y notas de origen de `mledoze/countries`:
-  <https://github.com/mledoze/countries>
-- Licencia ODbL-1.0 de `mledoze/countries`:
-  <https://github.com/mledoze/countries/blob/master/LICENSE>
-- Requisitos oficiales para desplegar Functions de Firebase y usar secretos del lado del servidor:
-  <https://firebase.google.com/docs/functions/get-started>
-  <https://firebase.google.com/docs/functions/config-env>
+- [Documentación de inicio de countries.dev](https://countries.dev/docs): llamadas sin clave,
+  endpoint base y uso desde navegador.
+- [Lista de países de countries.dev](https://countries.dev/docs/api/countries): endpoint
+  `/countries` y parámetros `fields`, `full`, orden y paginación.
+- [Formato de respuesta de countries.dev](https://countries.dev/docs/response-format): campos
+  omitidos por defecto y selección explícita de campos, incluidas las traducciones.
+- [Autenticación y CORS de countries.dev](https://countries.dev/docs/authentication): solicitudes
+  directas desde el navegador sin clave.
+- [Límites y caché de countries.dev](https://countries.dev/docs/rate-limits): política vigente de
+  solicitudes y cabeceras de caché.
+- [Respuesta de ejemplo para Japón](https://countries.dev/alpha/JP): muestra área, población,
+  región, idiomas, códigos ISO y emoji de bandera.
+- [Página principal de countries.dev](https://countries.dev/): declara que los datos geográficos
+  proceden de GeoNames bajo CC BY 4.0 e incluye el crédito de atribución.
+- [REST Countries: documentación oficial](https://restcountries.com/docs/countries) y
+  [términos del servicio](https://restcountries.com/legal/terms-of-service): fuente nombrada por el
+  reto y motivo por el que se decidió usar una alternativa.
 
 ## Riesgos y mitigaciones
 
-- **Desviación de la fuente indicada en la prueba**: la aplicación publicada usa un conjunto
-  abierto con atribución en vez de la API REST Countries alojada actual. Aclararlo en el README y
-  explicar las restricciones de clave, copia y despliegue; no afirmar que existe integración en
-  vivo con REST Countries.
-- **Antigüedad del conjunto de datos**: el conjunto incluido es una copia de un momento específico.
-  Registrar la revisión upstream y la fecha de descarga; las actualizaciones requieren una
-  revisión intencional y conservar los avisos de licencia.
-- **Obligaciones ODbL**: mantener el archivo de datos derivado bajo ODbL-1.0 e incluir el URI de la
-  licencia, la atribución y el enlace a la fuente. Mantener separados los términos de licencia del
-  código de la aplicación y de la base de datos.
-- **Valores incompletos**: normalizar los valores opcionales en el límite de datos y excluir del
-  cálculo los rasgos no disponibles, en vez de sustituirlos por valores inventados.
-- **Derechos de imágenes de banderas**: no incluir imágenes de banderas del repositorio de origen;
-  crear emojis de bandera desde códigos ISO alpha-2 estándar.
+- **Disponibilidad externa**: sin conexión o si el servicio falla, búsqueda/detalle no podrán
+  cargar datos nuevos. Mostrar carga, error y reintento; aprovechar memoria de la sesión y la caché
+  HTTP del navegador.
+- **Límite de uso**: la página actual del proveedor declara que no tiene cuotas por clave y que las
+  respuestas se sirven con caché. La aplicación hace una sola solicitud de lista por sesión y trata
+  `429` como un error recuperable por si el proveedor aplica controles de abuso.
+- **Cambios de respuesta**: validar el arreglo y normalizar los campos opcionales en el límite de
+  datos. Si el proveedor cambia nombres o tipos, la aplicación debe mostrar un error legible en vez
+  de fallar silenciosamente.
+- **Datos incompletos**: no sustituir valores ausentes por ceros inventados; omitir los rasgos
+  ausentes en el cálculo y mostrar el detalle disponible.
+- **Licencia y atribución**: el proveedor atribuye los datos geográficos a GeoNames bajo CC BY 4.0.
+  Mostrar el crédito enlazado en la app y el README, y no redistribuir una copia local del conjunto.
+- **Diferencia con la fuente del reto**: declarar que la app consume `countries.dev` y no afirmar
+  que está integrada con la API REST Countries alojada.

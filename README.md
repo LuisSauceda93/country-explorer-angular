@@ -1,248 +1,123 @@
-# Country Explorer
+# Atlas de países
 
-Aplicación web para explorar países, consultar sus datos principales y descubrir países con
-características similares. El proyecto se desarrolla como ejercicio técnico de 3–4 horas para el
-proceso de selección de Enacment.
+Aplicación web para explorar países, consultar sus datos principales, comparar países similares y
+guardar favoritos en el navegador. Es un ejercicio técnico de 3–4 horas para el proceso de
+selección de Enacment, construido con Angular 22 y TypeScript estricto.
 
-> **Estado de esta documentación:** borrador inicial. Las decisiones planeadas se contrastarán con
-> la implementación; la URL pública, los resultados de verificación y las reflexiones finales sobre
-> el uso de IA se actualizarán antes de la entrega.
+## Funcionalidades
 
-## Reto y alcance
+- Directorio con búsqueda por nombre, capital o región, filtros regionales y resultados en filas
+  compactas.
+- Detalle de país con bandera, capital, región, subregión, población, área e idiomas disponibles.
+- Hasta tres sugerencias similares, ordenadas de forma determinista y acompañadas por razones.
+- Favoritos locales que sobreviven una recarga del mismo navegador, sin cuenta de usuario.
+- Interfaz en español, navegación por teclado y estados de carga, error, reintento y contenido vacío.
 
-La aplicación permitirá:
+## Requisitos
 
-- Buscar países por nombre en español o inglés.
-- Consultar nombre, bandera, región, subregión, capital, población, área e idiomas disponibles.
-- Ver hasta tres países similares y entender qué características contribuyeron a cada sugerencia.
-- Guardar y quitar favoritos en el mismo navegador, sin crear una cuenta.
-- Usar la interfaz en español y recorrer sus tareas principales con teclado.
+- Node.js 22.22.3 o compatible con Angular 22.
+- npm 12 (versión del lockfile) o compatible.
+- Conexión a internet para consultar el directorio de países.
 
-La primera versión no contempla cuentas, sincronización entre dispositivos, filtros avanzados,
-gráficas, mapas, Firestore ni una API propia. Los datos faltantes se mostrarán como no disponibles
-y no se inventarán valores para completar el cálculo de similitud.
-
-## Ejecución local
-
-### Requisitos
-
-- Node.js 22 LTS (la versión usada para preparar esta entrega es 22.22.3).
-- npm 12 o compatible.
-
-### Instalación y servidor de desarrollo
+## Instalación y ejecución local
 
 ```bash
 npm ci
 npm start
 ```
 
-Abrir `http://localhost:4200/`. El servidor de desarrollo recarga la aplicación al cambiar los
-archivos fuente.
+Abre `http://localhost:4200/`.
 
-### Compilación de producción
+## Compilación
 
 ```bash
 npm run build
 ```
 
-Angular genera los archivos de producción en `dist/country-explorer-angular/browser/`.
+La compilación de producción queda en `dist/country-explorer-angular/browser/`.
 
-### Verificación automatizada
+## Fuente de datos y atribución
 
-El espacio de trabajo incluye el comando `npm test`. Los casos automatizados específicos del
-navegador de países y su resultado se documentarán cuando se definan durante la implementación.
-La verificación funcional y de accesibilidad también debe incluir los recorridos manuales de
-`specs/001-country-browser/quickstart.md`.
+El reto menciona REST Countries. Esta aplicación consulta directamente la API compatible
+[`countries.dev`](https://countries.dev/), que publica un endpoint de lista sin clave de API y
+documenta solicitudes desde navegador. El listado solicitado es
+`https://countries.dev/countries?fields=name,translations,alpha2Code,alpha3Code,flag,region,subregion,capital,population,area,languages`.
+Los datos se mantienen en memoria durante la sesión; el repositorio no incluye una copia del
+conjunto ni descarga imágenes de banderas.
 
-## Arquitectura prevista
+El sitio de countries.dev identifica los datos geográficos como procedentes de
+[GeoNames](https://www.geonames.org/) bajo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+La aplicación muestra esta atribución en el pie de página y enlaza a ambas fuentes. La API y los
+datos provistos por terceros pueden cambiar o no estar disponibles; los campos faltantes se
+presentan como no disponibles. La aplicación no afirma estar integrada con la API REST Countries
+alojada.
 
-La aplicación es una SPA construida con Angular 22, componentes standalone y TypeScript estricto.
-La propuesta mantiene separadas la lectura y normalización de datos, la persistencia de favoritos,
-el cálculo de similitud y las vistas. Esta estructura describe el diseño objetivo; se actualizará
-si la implementación adopta una organización distinta.
+## Arquitectura
 
-```text
-Interfaz Angular
-├── Directorio y búsqueda de países
-├── Detalle de país y países similares
-└── Vista de favoritos
-        │
-        ├── Servicio de datos: carga y normaliza el conjunto local
-        ├── Servicio de similitud: calcula puntuaciones y razones
-        └── Servicio de favoritos: lee y escribe códigos en localStorage
+La aplicación es una SPA de Angular con componentes standalone, rutas con carga diferida y estado
+local mediante signals. Las responsabilidades principales son:
 
-public/data/countries.json ── datos estáticos de países
-Firebase Hosting            ── publicación de la SPA
-```
+- `core/data`: solicitud, validación, normalización y búsqueda en memoria de países.
+- `core/similarity`: puntuación determinista y explicaciones de similitud.
+- `core/favorites`: códigos ISO alpha-3 en `localStorage` con clave versionada.
+- `features/countries`: directorio, detalle, favoritos y componentes de presentación.
 
-Las rutas previstas son `/countries`, `/countries/:cca3` y `/favorites`, con carga diferida de la
-funcionalidad de países y una redirección desde la raíz. El diseño de detalle debe permitir volver
-al directorio sin perder inesperadamente la búsqueda activa.
+La similitud usa cuatro rasgos con peso inicial igual (25%): región, cantidad de idiomas,
+población y área. Región puntúa 1 cuando coincide y 0 cuando difiere. Idiomas se comparan con
+`1 - diferencia absoluta / cantidad máxima del conjunto`. Población y área se transforman con
+`log1p`, se normalizan con min-max y se comparan con `1 - diferencia normalizada`. Los datos
+ausentes o cero se omiten y los pesos disponibles se renormalizan. Los empates se resuelven por
+nombre común en español y código alpha-3.
 
-### Dependencias principales
+Firebase se utiliza solo para Hosting: no se utiliza Firestore ni Realtime Database, por lo que no
+se necesitan reglas de base de datos.
 
-- Angular 22: `@angular/common`, `@angular/core`, `@angular/forms`, `@angular/platform-browser` y
-  `@angular/router`.
-- RxJS 7.8 para las capacidades reactivas ya incluidas en el espacio de trabajo.
-- TypeScript 6 y las herramientas de compilación y pruebas configuradas por Angular CLI.
-- No se planean dependencias de ejecución adicionales para estado, gráficas, mapas, iconos o
-  clientes de API.
+## Publicación en Firebase Hosting
 
-## Datos y modelo
-
-La aplicación no consulta directamente la API alojada de REST Countries. Para evitar exponer una
-clave en el navegador, depender de una función de pago para el proxy o conservar una copia que
-contravenga los términos del servicio, se planea usar un conjunto reducido derivado de
-[`mledoze/countries`](https://github.com/mledoze/countries), bajo licencia ODbL-1.0.
-
-La aplicación incluirá únicamente los campos necesarios: códigos ISO alpha-2 y alpha-3, nombre
-común, traducción al español cuando exista, región, subregión, capital, población, área e idiomas.
-Los emojis de banderas se derivarán del código ISO alpha-2; no se copiarán imágenes de banderas del
-repositorio fuente.
-
-El archivo planeado es `public/data/countries.json`. Debe registrar la revisión y fecha de origen,
-la licencia y la atribución requerida. La base de datos derivada y sus avisos de licencia se
-mantendrán separados de la licencia del código fuente de la aplicación. El formato se describe en
-[`specs/001-country-browser/contracts/country-data.schema.json`](specs/001-country-browser/contracts/country-data.schema.json).
-
-### Similitud
-
-La propuesta calcula una puntuación determinista de 0 a 100 con cuatro rasgos: región (30%),
-cantidad de idiomas (20%), población (25%) y área (25%). Población y área se transformarán con
-`log1p` y se normalizarán para que las diferencias de escala no dominen el resultado. Si falta un
-rasgo, se excluirá y se ajustarán las ponderaciones disponibles. Se excluirá el país consultado;
-los empates se resolverán por nombre común en español y código `cca3`.
-
-Cada recomendación deberá incluir razones legibles, basadas solo en rasgos disponibles. Los
-detalles de esta lógica pueden cambiar durante la implementación y se actualizarán aquí si eso
-ocurre.
-
-### Persistencia y reglas de Firebase
-
-Los favoritos se guardarán como códigos ISO alpha-3 en `localStorage`, con una clave versionada.
-Al leerlos se validarán, eliminarán duplicados e ignorarán códigos que no existan en el conjunto de
-países. Si el almacenamiento no está disponible, el directorio debe seguir funcionando.
-
-No se usan Firestore ni Realtime Database; por lo tanto, no hay colecciones, índices ni archivos
-de reglas de seguridad de bases de datos que configurar para esta aplicación. Firebase se usará
-para alojar los archivos estáticos. No se deben incluir claves privadas, tokens ni credenciales de
-cuentas de servicio en el repositorio o en el código del navegador.
-
-## Decisiones técnicas
-
-- **Conjunto local en lugar de API en vivo**: evita distribuir una clave privada y elimina la
-  dependencia de un proxy con Cloud Functions. La contrapartida es que los datos representan una
-  revisión puntual y requieren actualización manual.
-- **Fuente ODbL con atribución**: permite redistribuir el conjunto derivado si se conservan los
-  avisos y obligaciones de la licencia. La fuente, revisión y atribución deberán acompañar los
-  datos.
-- **Favoritos locales**: satisfacen el requisito de persistencia sin cuentas ni infraestructura de
-  base de datos. No se sincronizan entre navegadores o dispositivos.
-- **Explicaciones de similitud**: hacen inspeccionable la clasificación sin incorporar una
-  biblioteca de gráficas ni recomendaciones opacas.
-- **Emojis en lugar de imágenes de banderas**: se derivan de códigos ISO y evitan redistribuir
-  imágenes cuya licencia puede ser distinta a la de los datos.
-
-## Escalabilidad y mantenimiento
-
-El alcance previsto es de cerca de 250 países y territorios. Cargar un recurso JSON estático una
-vez y hacer la búsqueda en memoria debería ser suficiente para ese volumen; el objetivo del spec es
-actualizar resultados en menos de 300 ms después de la carga. Si el conjunto o el volumen de
-interfaz crecen, se revisarán el tamaño del recurso, la paginación o virtualización de listas y la
-necesidad de separar la carga de datos. No se agrega esa infraestructura de antemano.
-
-La normalización de datos se realizará en el límite entre el archivo fuente y el modelo que usa la
-interfaz. Los nombres, códigos y tipos se describen en
-[`specs/001-country-browser/data-model.md`](specs/001-country-browser/data-model.md). Los cambios a
-la fuente de datos deben revisar su procedencia, licencia, avisos y compatibilidad con el esquema.
-
-## Estados, navegación y rendimiento
-
-Se contemplan estados explícitos para carga, error con opción de reintento, búsqueda sin
-resultados, país no encontrado y lista de favoritos vacía. Las rutas deben funcionar también al
-abrirse directamente desde Firebase Hosting.
-
-La carga estática se hará una sola vez por sesión y las transformaciones de búsqueda se mantendrán
-en memoria. Para los datos faltantes no se fabricarán valores. No hay paginación prevista para el
-conjunto inicial; el diseño se revisará si la cantidad de registros o los resultados visibles lo
-requieren.
-
-## Seguridad y validación
-
-- No almacenar secretos en archivos del repositorio ni en código que se envía al navegador.
-- Validar y normalizar los datos recibidos del archivo local antes de usarlos en la interfaz.
-- Tratar los valores de `localStorage` como entrada no confiable: validar formato, códigos y
-  duplicados, y tolerar JSON inválido o excepciones de acceso.
-- No usar contenido del conjunto como HTML ejecutable.
-- No hay reglas de Firestore/Realtime Database porque no se utiliza una base de datos Firebase.
-- Conservar la licencia ODbL-1.0, su URI, atribución y revisión de fuente junto al conjunto
-  redistribuido.
-
-## Accesibilidad
-
-Los recorridos principales deben poder completarse con teclado, con foco visible, etiquetas y
-nombres accesibles, contraste WCAG AA y mensajes claros para los estados de carga, error y vacío.
-Las banderas deben tener un texto alternativo útil o ser decorativas si el nombre del país ya
-comunica esa información. La revisión final incluirá navegación por teclado y las comprobaciones
-de accesibilidad indicadas en el repositorio y en la guía de aceptación.
-
-## Despliegue en Firebase Hosting
-
-El destino previsto es Firebase Hosting con los archivos generados en
-`dist/country-explorer-angular/browser/` y una reescritura de rutas de la SPA a `index.html`. El
-despliegue requiere acceso a un proyecto Firebase seleccionado para la evaluación y Firebase CLI.
+La configuración de [`firebase.json`](firebase.json) publica
+`dist/country-explorer-angular/browser` y reescribe las rutas de la SPA a `index.html`.
 
 ```bash
 npx firebase-tools login
 npx firebase-tools use --add
+npm run build
 npx firebase-tools deploy --only hosting
 ```
 
-Antes del despliegue se debe verificar la configuración de `firebase.json` y volver a ejecutar la
-compilación de producción. **URL pública:** pendiente de despliegue.
+Selecciona el proyecto Firebase de evaluación con `firebase use --add`. **URL pública:** pendiente
+de seleccionar el proyecto y desplegar.
 
-La guía de instalación, ejecución, aceptación y despliegue está en
-[`specs/001-country-browser/quickstart.md`](specs/001-country-browser/quickstart.md).
+## Verificación manual
+
+Sigue el recorrido de aceptación descrito en
+[`specs/001-country-browser/quickstart.md`](specs/001-country-browser/quickstart.md), que incluye
+búsqueda, detalle, similitudes, favoritos, navegación por teclado y rutas directas de Hosting. La
+medición de rendimiento de 20 búsquedas en una compilación de producción queda pendiente de
+realizar y registrar en esa guía.
+
+## Limitaciones conocidas
+
+- El directorio depende de la disponibilidad y el formato de respuesta de countries.dev.
+- Los favoritos son locales a un navegador y desaparecen si se borran sus datos.
+- Si faltan datos, la comparación usa solo los rasgos disponibles; un país sin rasgos comparables
+  no aparece como sugerencia.
+- No se incluyen cuentas, sincronización, filtros avanzados, mapas, gráficas ni una API propia.
+- La aplicación aún requiere desplegarse en el proyecto Firebase seleccionado para la evaluación.
 
 ## Uso de IA
 
-Esta sección es un registro inicial y se ajustará al terminar la implementación. No se incluyen
-conversaciones completas ni logs; resume el propósito de las consultas y las decisiones tomadas.
-
-- **Dónde se usó y por qué:** apoyo para organizar los requisitos del reto, comparar opciones de
-  datos y preparar la especificación, el plan y la lista de tareas dentro del tiempo disponible.
-- **Sugerencias aceptadas:** separar la carga/normalización de datos, la lógica de similitud y los
-  favoritos; incluir razones visibles para que las recomendaciones sean comprensibles.
-- **Sugerencias adaptadas:** la prueba propone REST Countries; se eligió un conjunto abierto local
-  con licencia y atribución para evitar exponer una clave o desplegar un proxy con Cloud Functions.
-  Esta diferencia se documentará también en la interfaz o créditos y en los datos finales.
-- **Riesgos y mitigaciones:** se identificaron la exposición de claves, las restricciones de copia
-  de la API, la antigüedad de un conjunto local y los campos faltantes. Las mitigaciones previstas
-  son no incluir secretos, conservar atribución/licencia, registrar revisión/fecha y omitir rasgos
-  ausentes del cálculo.
-- **Enfoque de prompts:** se proporcionó el encargo, las restricciones de tiempo, la preferencia por
-  no desplegar backend y las reglas del repositorio; se solicitaron especificación, decisiones
-  trazables y tareas revisables. No se copiaron logs completos al README.
-- **Aprendizajes pendientes:** al concluir se documentará qué propuestas de IA se modificaron o
-  rechazaron durante el código, qué riesgos se confirmaron y qué mejoras quedaron pendientes.
-
-## Limitaciones y siguientes pasos
-
-- La fuente elegida no es una integración en vivo con la API alojada de REST Countries.
-- El conjunto local puede quedar desactualizado; actualizarlo requiere revisar origen, licencia y
-  atribución.
-- Los favoritos están limitados al almacenamiento del navegador actual y se pierden al borrar los
-  datos del sitio.
-- Los países con información incompleta pueden tener menos rasgos comparables y, en consecuencia,
-  menos de tres sugerencias.
-- La URL pública, las decisiones verificadas contra el código final y los resultados de
-  accesibilidad/despliegue se completarán antes de entregar.
-
-## Estructura de documentación
-
-- [`specs/001-country-browser/spec.md`](specs/001-country-browser/spec.md): alcance y requisitos.
-- [`specs/001-country-browser/plan.md`](specs/001-country-browser/plan.md): arquitectura y decisiones
-  de implementación.
-- [`specs/001-country-browser/tasks.md`](specs/001-country-browser/tasks.md): tareas ordenadas.
-- [`specs/001-country-browser/quickstart.md`](specs/001-country-browser/quickstart.md): recorrido
-  manual de aceptación.
+- Se usó asistencia de IA para organizar los requisitos del reto y redactar los artefactos de
+  Spec Kit en español.
+- Se aceptó la separación entre lectura de datos, similitud y favoritos locales para mantener
+  acotado el alcance de la prueba.
+- Se adaptó la sugerencia inicial de usar REST Countries: se eligió countries.dev por su acceso
+  sin clave desde el navegador, y se documenta esa diferencia respecto al reto.
+- Se aceptó incluir explicaciones visibles de similitud para hacer comprensible la clasificación.
+- Se reescribieron los requisitos de similitud para definir cuatro rasgos, manejo de datos faltantes
+  y desempate determinista.
+- Se revisaron las sugerencias de código frente a las convenciones locales de Angular 22, signals,
+  accesibilidad y TypeScript estricto.
+- Riesgo: la respuesta o la disponibilidad de la API pueden cambiar; se mitiga validando y
+  normalizando los datos y mostrando un estado de error con reintento.
+- Aprendizaje: comprobar licencias, contratos y rutas de despliegue antes de implementar evita
+  introducir una clave o una copia de datos que el reto no permita.

@@ -1,8 +1,8 @@
 <!--
 Informe de impacto de sincronización
-- Cambio de versión: 1.1.0 → 1.2.0
-- Principios modificados: ninguno.
-- Secciones agregadas: Idioma de la documentación.
+- Cambio de versión: 1.2.0 → 1.2.1
+- Principios modificados: ninguno; se corrigió la concordancia gramatical en la redacción normativa.
+- Secciones agregadas: ninguna.
 - Secciones eliminadas: ninguna.
 - Elementos pendientes: ninguno.
 -->
@@ -21,33 +21,33 @@ requiere una compensación explícita dentro del tiempo disponible para la evalu
 
 ### II. Mantener Angular tipado y cohesivo
 La aplicación DEBE usar la arquitectura standalone existente de Angular 22 y la configuración
-estricta de TypeScript. Los componentes DEBE mantener un propósito acotado, las responsabilidades
-del dominio y la presentación DEBE permanecer separadas, y el estado derivado de la interfaz DEBE
+estricta de TypeScript. Los componentes DEBEN mantener un propósito acotado, las responsabilidades
+del dominio y la presentación DEBEN permanecer separadas, y el estado derivado de la interfaz DEBE
 ser predecible. Seguir `AGENTS.md` para las convenciones de Angular, plantillas, signals e
 inyección de dependencias. Toda biblioteca o capa nueva requiere una necesidad concreta.
 
 ### III. Hacer accesibles los recorridos principales
-Todos los flujos de usuario DEBE admitir navegación por teclado, foco visible, etiquetas
+Todos los flujos de usuario DEBEN admitir navegación por teclado, foco visible, etiquetas
 significativas, contraste legible y estados claros de carga, contenido vacío, sin resultados y
-error. La interfaz DEBE cumplir WCAG AA y el requisito de axe del repositorio. Las banderas DEBE
+error. La interfaz DEBE cumplir WCAG AA y el requisito de axe del repositorio. Las banderas DEBEN
 tener texto alternativo útil o ser decorativas cuando el nombre del país ya comunique lo mismo.
 
 ### IV. Gestionar con cuidado los datos externos y secretos
-Los datos de países DEBE ser de solo lectura y normalizarse en el límite de la aplicación. El
+Los datos de países DEBEN ser de solo lectura y normalizarse en el límite de la aplicación. El
 resultado de similitud DEBE ser determinista, excluir al país seleccionado y explicar los rasgos
 coincidentes más relevantes. La aplicación DEBE manejar campos faltantes y datos no disponibles
-sin bloquearse. Las credenciales de API DEBE nunca confirmarse en el repositorio ni incluirse en
-código enviado al navegador; la estrategia de acceso a datos y sus limitaciones DEBE quedar
-documentadas. Si los datos se incluyen localmente, la licencia de origen DEBE permitir su
-redistribución y sus avisos obligatorios DEBE acompañarlos. La aplicación NO DEBE redistribuir una
+sin bloquearse. Las credenciales de API NO DEBEN confirmarse en el repositorio ni incluirse en
+código enviado al navegador; la estrategia de acceso a datos DEBE quedar documentada junto con sus
+limitaciones. Si los datos se incluyen localmente, la licencia de origen DEBE permitir su
+redistribución y sus avisos obligatorios DEBEN acompañarlos. La aplicación NO DEBE redistribuir una
 copia de respuestas de la API alojada de REST Countries cuando sus términos lo prohíban. Los
-favoritos DEBE contener solo identificadores de países y NO DEBE requerir cuentas de usuario.
+favoritos DEBEN contener solo identificadores de países y NO DEBEN requerir cuentas de usuario.
 
 ### V. Documentar las decisiones y el uso de IA con honestidad
 El repositorio DEBE explicar el alcance elegido, la arquitectura, la configuración, el despliegue,
 las limitaciones conocidas y el uso de IA. La documentación sobre IA DEBE distinguir las
 sugerencias aceptadas de las modificadas o rechazadas, e indicar los riesgos relevantes y sus
-mitigaciones. Los commits DEBE describir cambios coherentes.
+mitigaciones. Los commits DEBEN describir cambios coherentes.
 
 ## Restricciones técnicas
 
@@ -80,7 +80,7 @@ mitigaciones. Los commits DEBE describir cambios coherentes.
 ## Idioma de la documentación
 
 Todos los artefactos nuevos o actualizados de Spec Kit, incluidos especificaciones, planes,
-investigación, modelos de datos, guías rápidas, tareas y listas de verificación, DEBE redactarse en
+investigación, modelos de datos, guías rápidas, tareas y listas de verificación, DEBEN redactarse en
 español. La documentación propia del proyecto también DEBE redactarse en español, salvo que el
 repositorio ya establezca otra convención. Se mantienen sin traducir los identificadores de código,
 nombres de propiedades, rutas, comandos, nombres oficiales de productos y términos técnicos que
@@ -92,8 +92,8 @@ Esta constitución complementa el encargo de evaluación y el `AGENTS.md` del re
 reemplaza ninguno. Si hay requisitos en conflicto, preservar los entregables de evaluación y
 seguir las reglas explícitas del repositorio sobre código y accesibilidad. Actualizar este
 documento cuando cambien los principios del proyecto, incrementar su versión semántica y registrar
-la fecha de modificación. El plan y la lista de tareas DEBE verificar el cumplimiento de estos
+la fecha de modificación. El plan y la lista de tareas DEBEN verificar el cumplimiento de estos
 principios; toda excepción necesaria DEBE documentar su motivo y considerar una alternativa más
 sencilla.
 
-**Versión**: 1.2.0 | **Ratificada**: 2026-11-28 | **Última modificación**: 2026-11-28
+**Versión**: 1.2.1 | **Ratificada**: 2026-11-28 | **Última modificación**: 2026-11-29

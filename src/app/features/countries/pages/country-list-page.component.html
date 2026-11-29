@@ -1,0 +1,90 @@
+<section class="directory-hero" aria-labelledby="page-title">
+  <div class="hero-copy">
+    <p class="eyebrow">Geografía para los curiosos</p>
+    <h1 id="page-title">Explora el mundo,<br /><span>país por país.</span></h1>
+    <p class="lead">Busca, compara y guarda tus lugares favoritos.</p>
+  </div>
+
+  <div class="hero-globe" aria-hidden="true">
+    <svg viewBox="0 0 240 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="120" cy="98" r="76" />
+      <ellipse cx="120" cy="98" rx="37" ry="76" />
+      <ellipse cx="120" cy="98" rx="66" ry="76" />
+      <path d="M48 98h144M58 65c37 17 87 17 124 0M58 131c37-17 87-17 124 0M120 22v152" />
+    </svg>
+    <p><span></span>195 estados · 6 regiones</p>
+  </div>
+</section>
+
+<section class="search-panel" aria-label="Buscar países">
+  <div class="search-input-wrap">
+    <label for="country-search">Buscar en el atlas</label>
+    <input
+      id="country-search"
+      type="search"
+      autocomplete="off"
+      placeholder="Nombre, capital o región…"
+      [value]="query()"
+      (input)="updateSearch($event)"
+    />
+    <span class="search-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="10.8" cy="10.8" r="6.8" />
+        <path d="m16 16 4.5 4.5" />
+      </svg>
+    </span>
+    @if (query()) {
+      <span class="result-count" aria-live="polite">{{ results().length }} resultados</span>
+    }
+  </div>
+</section>
+
+@if (state().status === 'idle' || state().status === 'loading') {
+  <div class="status-panel" role="status" aria-live="polite">
+    <span class="loading-dot" aria-hidden="true"></span>
+    Cargando el atlas de países…
+  </div>
+} @else if (state().status === 'error') {
+  <div class="status-panel error-state" role="alert">
+    <h2>No pudimos cargar los países</h2>
+    <p>{{ dataErrorMessage() }}</p>
+    <button class="primary-button" type="button" (click)="retry()">Reintentar</button>
+  </div>
+} @else {
+  <section class="directory" aria-labelledby="directory-heading">
+    <div class="directory-heading">
+      <h2 id="directory-heading">Descubre países</h2>
+      <span class="directory-count">{{ countryCount() }} países y territorios</span>
+    </div>
+
+    <div class="region-filters" role="group" aria-label="Filtrar países por región">
+      @for (region of regions; track region) {
+        <button
+          type="button"
+          [class.active]="selectedRegion() === region"
+          [attr.aria-pressed]="selectedRegion() === region"
+          (click)="selectRegion(region)"
+        >
+          {{ region }}
+        </button>
+      }
+    </div>
+
+    @if (results().length) {
+      <div class="country-grid" aria-live="polite">
+        @for (country of results(); track country.code) {
+          <app-country-card [country]="country" [query]="query()" />
+        }
+      </div>
+    } @else {
+      <div class="status-panel empty-state" role="status">
+        <span aria-hidden="true">⌕</span>
+        <h2>No encontramos coincidencias</h2>
+        <p>Prueba con otro nombre o revisa la ortografía de tu búsqueda.</p>
+        @if (selectedRegion() !== 'Todos') {
+          <button class="text-button" type="button" (click)="selectRegion('Todos')">Ver todos los países</button>
+        }
+      </div>
+    }
+  </section>
+}

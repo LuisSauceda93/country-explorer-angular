@@ -1,8 +1,8 @@
 # Especificación de funcionalidad: Navegador de países y similares
 
-**Rama de funcionalidad**: `master`  
-**Creada**: 2026-11-28  
-**Estado**: Lista para planificación  
+**Rama de funcionalidad**: `master`
+**Creada**: 2026-11-28
+**Estado**: Lista para implementación
 **Entrada**: Descripción de la persona usuaria: "Navegador de países (REST Countries) + similares"
 
 ## Escenarios de usuario y verificación
@@ -22,13 +22,15 @@ presentan su nombre, bandera y datos geográficos principales.
 
 1. **Dado** que el directorio está disponible, **Cuando** la persona abre el navegador, **Entonces** ve
    una lista de países con nombre, bandera y región.
-2. **Dado** que la lista está cargada, **Cuando** escribe todo o parte del nombre de un país,
+2. **Dado** que la lista está cargada, **Cuando** escribe todo o parte del nombre, capital o región,
    **Entonces** la lista muestra coincidencias sin distinguir mayúsculas, acentos ni espacios al
    inicio o al final.
 3. **Dado** que hay coincidencias, **Cuando** selecciona un país, **Entonces** ve su detalle con
    capital, región, subregión, población, área e idiomas disponibles.
 4. **Dado** que la búsqueda no coincide con ningún país, **Cuando** termina de escribir,
    **Entonces** ve un mensaje de que no hay resultados y puede modificar la búsqueda.
+5. **Dado** que el directorio está disponible, **Cuando** selecciona una región,
+   **Entonces** ve solo los países de esa región y puede combinar el filtro con su búsqueda.
 
 ### Historia de usuario 2 - Entender países similares (Prioridad: P1)
 
@@ -100,7 +102,7 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
 4. **Dado** que no hay favoritos, **Cuando** la persona abre Favoritos, **Entonces** ve un estado
    vacío con una forma de volver al navegador.
 
-### Edge Cases
+### Casos límite
 
 - El origen de datos no responde, devuelve un error o entrega una respuesta inválida: mostrar un
   mensaje claro y una opción para reintentar.
@@ -119,15 +121,23 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
 ### Requisitos funcionales
 
 - **FR-001**: El sistema DEBE mostrar un directorio de países con nombre, bandera y región.
-- **FR-002**: El sistema DEBE permitir buscar países por nombre, ignorando mayúsculas,
-  diacríticos y espacios sobrantes.
+- **FR-002**: El sistema DEBE permitir buscar países por nombre, capital o región, ignorando
+  mayúsculas, diacríticos y espacios sobrantes.
 - **FR-003**: El sistema DEBE permitir abrir el detalle de un país desde el directorio y mostrar
   capital, región, subregión, población, área e idiomas cuando el origen disponga de esos datos.
 - **FR-004**: El sistema DEBE mostrar hasta tres países similares al país consultado, sin incluir
-  al propio país. Cuando haya suficientes candidatos comparables, DEBE mostrar tres.
-- **FR-005**: La similitud DEBE considerar cuatro rasgos: región, población, área y cantidad de
-  idiomas. Población y área DEBE compararse en escalas normalizadas para que una magnitud mayor
-  no domine por sus unidades.
+  al propio país. Un candidato es comparable si comparte con el país consultado al menos un rasgo
+  disponible. Cuando haya suficientes candidatos comparables, DEBE mostrar tres.
+- **FR-005**: La similitud DEBE considerar cuatro rasgos con el mismo peso de 25%: región,
+  cantidad de idiomas, población y área. La similitud de región DEBE ser 1 para una región igual y
+  0 para regiones distintas. La similitud de cantidad de idiomas DEBE calcularse como
+  `1 - abs(cantidadA - cantidadB) / cantidadMáximaDelConjunto`. Para población y área, cada valor
+  DEBE transformarse con `log1p` y normalizarse entre el mínimo y máximo del conjunto; la similitud
+  DEBE ser `1 - abs(valorNormalizadoA - valorNormalizadoB)`. Si el mínimo y máximo de un rasgo
+  numérico son iguales, sus valores disponibles DEBEN contar como similitud 1. Si falta un rasgo en
+  alguno de los países, DEBE omitirse y DEBEN renormalizarse los pesos restantes. Si no queda
+  ningún rasgo compartido, el candidato no es comparable y DEBE excluirse. Si población o área es
+  cero, se DEBE tratar como dato no disponible.
 - **FR-006**: Cada sugerencia DEBE explicar con texto legible qué rasgos disponibles contribuyeron
   a su posición. La clasificación DEBE ser determinista y resolver empates con un orden estable.
 - **FR-007**: El sistema DEBE permitir guardar, consultar y quitar países favoritos; la selección
@@ -138,10 +148,12 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
   cuando el origen proporcione esa traducción y, si no, se usará el nombre común disponible.
 - **FR-010**: La navegación DEBE permitir volver desde el detalle y los favoritos al directorio sin
   perder una búsqueda activa de forma inesperada.
-- **FR-011**: Los controles y la información DEBE ser utilizables con teclado y tecnologías de
+- **FR-011**: Los controles y la información DEBEN ser utilizables con teclado y tecnologías de
   asistencia, con nombres accesibles, foco visible y contraste WCAG AA.
 - **FR-012**: El proyecto entregado DEBE incluir una URL pública en Firebase y un repositorio con
   instrucciones reproducibles, decisiones, limitaciones y uso de IA.
+- **FR-013**: El directorio DEBE permitir filtrar por África, América, Asia, Europa y Oceanía,
+  combinando la región elegida con la búsqueda activa. La opción «Todos» DEBE quitar el filtro.
 
 ### Entidades principales
 
@@ -159,8 +171,9 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
   acciones principales: escribir una búsqueda y seleccionar un resultado.
 - **SC-002**: Para cualquier país con al menos tres candidatos comparables, el detalle presenta
   tres sugerencias distintas y una explicación para cada una.
-- **SC-003**: Después de cargar el directorio, la búsqueda local actualiza los resultados en menos
-  de 300 ms con el conjunto completo de países disponible.
+- **SC-003**: Después de cargar el directorio, al menos 19 de 20 búsquedas representativas actualizan
+  los resultados visibles en menos de 300 ms con el conjunto completo de países. La medición se
+  realiza en una compilación de producción y registra navegador y dispositivo.
 - **SC-004**: Un favorito permanece guardado después de recargar la página en el mismo navegador y
   puede quitarse desde el detalle o la vista de Favoritos.
 - **SC-005**: Las tareas principales pueden completarse con teclado, y cada estado vacío, de carga
@@ -171,19 +184,22 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
   sin depender de credenciales versionadas.
 - **SC-008**: La sección "Uso de IA" del README contiene entre cinco y ocho bullets que distinguen
   lo aceptado, lo reescrito, riesgos y mitigaciones, enfoque de prompts y aprendizajes.
+- **SC-009**: Al seleccionar una región, todos los resultados visibles pertenecen a esa región y
+  siguen respetando el término de búsqueda; al volver a «Todos» se restablecen los resultados de
+  la búsqueda sin alterar el término.
 
 ## Supuestos
 
 - El público de evaluación usa un navegador moderno y conexión a internet para abrir la app y
-  obtener los datos de países.
+  obtener los datos desde `countries.dev`.
 - La interfaz del producto estará en español; los nombres de país usan una traducción disponible
   o el nombre común de respaldo.
 - No hay autenticación, perfiles, sincronización entre dispositivos, filtros avanzados, gráfica,
   mapas ni contenido editorial en la primera versión.
 - La persistencia de favoritos es local al navegador. Borrar sus datos del sitio también elimina
   los favoritos.
-- El reto sugiere REST Countries, pero la decisión de evitar backend implica usar un conjunto de
-  datos local con licencia que permita redistribuirlo. No se copiarán respuestas del servicio
-  hospedado actual de REST Countries; el README documentará la fuente, licencia y esta diferencia.
+- El reto sugiere REST Countries. La aplicación obtendrá los datos desde la API compatible
+  `countries.dev`, sin incluir una copia local del conjunto de respuestas ni una clave en el
+  navegador. El README documentará la fuente, su atribución y esta diferencia.
 - El límite de 3–4 horas corresponde al alcance de evaluación, no a una meta para omitir estados
   de error, accesibilidad, instrucciones o despliegue.

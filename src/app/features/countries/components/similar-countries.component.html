@@ -1,0 +1,35 @@
+<section class="similar-section" aria-labelledby="similar-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">También podrías explorar</p>
+      <h2 id="similar-heading">Países similares</h2>
+    </div>
+    <span class="method-note">4 rasgos · mismo peso</span>
+  </div>
+
+  @if (items().length) {
+    <div class="similar-list">
+      @for (item of items(); track item.country.code) {
+        <article class="similar-card">
+          <div class="similar-topline">
+            <a [routerLink]="['/countries', item.country.code]" class="similar-country">
+              <span class="similar-flag" aria-hidden="true">{{ item.country.flagEmoji }}</span>
+              <span>
+                <strong>{{ item.country.commonName }}</strong>
+                <small>{{ item.country.region ?? 'Región no disponible' }}</small>
+              </span>
+            </a>
+            <span class="score" [attr.aria-label]="item.score + ' de 100 de similitud'">{{ item.score }}<small>/100</small></span>
+          </div>
+          <ul class="reasons">
+            @for (reason of item.reasons; track reason.trait) {
+              <li>{{ reason.explanation }}</li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  } @else {
+    <p class="status-panel">No hay suficientes países comparables para mostrar sugerencias.</p>
+  }
+</section>

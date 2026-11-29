@@ -1,0 +1,30 @@
+<section class="page-heading">
+  <p class="eyebrow">Tu colección personal</p>
+  <h1>Países favoritos</h1>
+  <p class="lead">Los países que te llamaron la atención, reunidos para volver a explorarlos cuando quieras.</p>
+</section>
+
+@if (state().status === 'idle' || state().status === 'loading') {
+  <div class="status-panel" role="status" aria-live="polite">Cargando tus países favoritos…</div>
+} @else if (state().status === 'error') {
+  <div class="status-panel error-state" role="alert">
+    <h2>No pudimos cargar tus favoritos</h2>
+    <p>{{ dataErrorMessage() }}</p>
+    <button class="primary-button" type="button" (click)="retry()">Reintentar</button>
+  </div>
+} @else if (countries().length) {
+  <section class="favorites-grid" aria-label="Lista de países favoritos">
+    @for (country of countries(); track country.code) {
+      <div class="favorite-item">
+        <app-country-card [country]="country" [query]="query()" />
+      </div>
+    }
+  </section>
+} @else {
+  <section class="status-panel empty-favorites" role="status">
+    <span class="empty-heart" aria-hidden="true">♡</span>
+    <h2>Aún no tienes favoritos</h2>
+    <p>Cuando guardes un país, aparecerá aquí para que puedas volver a consultarlo.</p>
+    <a class="primary-button" routerLink="/countries" [queryParams]="query() ? { q: query() } : null">Explorar países</a>
+  </section>
+}
