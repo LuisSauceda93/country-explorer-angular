@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Country Explorer
 
 Aplicación web para explorar países, consultar sus datos principales y descubrir países con
@@ -246,3 +247,7 @@ conversaciones completas ni logs; resume el propósito de las consultas y las de
 - [`specs/001-country-browser/tasks.md`](specs/001-country-browser/tasks.md): tareas ordenadas.
 - [`specs/001-country-browser/quickstart.md`](specs/001-country-browser/quickstart.md): recorrido
   manual de aceptación.
+=======
+# country-explorer-angular
+Aplicación web en Angular para explorar países, consultar sus datos y descubrir países similares por región e idioma.
+>>>>>>> origin/main
