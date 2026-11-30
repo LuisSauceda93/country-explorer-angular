@@ -76,6 +76,9 @@ comparación y vistas. Las responsabilidades principales son:
 Las dependencias principales son Angular (Router y HttpClient), RxJS para compartir el resultado de
 la solicitud y TypeScript estricto. No hay backend propio.
 
+La descripción ampliada de capas, flujo de datos, fórmula de similitud, decisiones y estado de
+publicación está en la [guía técnica en Markdown](docs/guia-tecnica.md) y su [versión PDF](output/pdf/guia-tecnica.pdf).
+
 ### Modelo de datos y persistencia
 
 El modelo de país contiene códigos ISO, nombres, región, subregión, capitales, población, área e
