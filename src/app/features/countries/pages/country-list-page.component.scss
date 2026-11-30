@@ -156,9 +156,9 @@ input::placeholder {
 .region-filters {
   border-bottom: 1px solid var(--border-strong);
   display: flex;
-  gap: clamp(1.3rem, 4vw, 3.2rem);
+  flex-wrap: wrap;
+  gap: 0.15rem clamp(1rem, 3vw, 2.5rem);
   margin-bottom: 0.4rem;
-  /*overflow-x: auto;*/
 }
 
 .region-filters button {

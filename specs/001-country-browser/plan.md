@@ -81,12 +81,15 @@ tres rutas principales y cuatro rasgos de similitud
 5. Guardar solo códigos alpha-3 válidos y únicos en el almacenamiento local, con una clave
    versionada. Los datos no válidos o el almacenamiento no disponible no deben impedir explorar
    el directorio.
-6. Mantener la interfaz en español. Solicitar `translations` en la respuesta y preferir
-   `translations.spa.common` cuando exista; usar `name` como alternativa.
+6. Presentar la interfaz y los metadatos en español. Preferir `translations.spa.common` o
+   `translations.es.common`; usar el nombre localizado por código ISO como respaldo y conservar el
+   nombre original solo para búsquedas. Traducir regiones, subregiones e idiomas al normalizar.
 7. No incorporar paquetes nuevos para gráficas, iconos, gestión de estado, bases de datos ni
    clientes de API.
 8. Incluir filtros rápidos por región que se combinen con la búsqueda; no agregar filtros
    avanzados ni cambiar la ruta al seleccionar una región.
+9. Paginar el directorio y Favoritos con 24 países por página. Guardar la página y el filtro
+   regional en parámetros de URL para que el regreso desde el detalle conserve el contexto.
 
 ## Estructura del proyecto
 
@@ -112,6 +115,7 @@ src/app/
 ├── core/
 │   ├── data/
 │   │   ├── country.model.ts
+│   │   ├── country-localization.ts
 │   │   └── country-data.service.ts
 │   ├── favorites/
 │   │   └── favorites.service.ts
@@ -119,6 +123,7 @@ src/app/
 │       └── country-similarity.service.ts
 ├── features/countries/
 │   ├── components/
+│   │   └── pagination-controls.component.ts
 │   ├── pages/
 │   └── countries.routes.ts
 ├── app.routes.ts

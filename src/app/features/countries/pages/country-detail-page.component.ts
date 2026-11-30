@@ -23,6 +23,18 @@ export class CountryDetailPageComponent implements OnInit {
   readonly dataErrorMessage = this.data.errorMessage;
   readonly code = signal(this.route.snapshot.paramMap.get('cca3'));
   readonly query = signal(this.route.snapshot.queryParamMap.get('q') ?? '');
+  readonly page = signal(readPage(this.route.snapshot.queryParamMap.get('p')));
+  readonly region = signal(readRegion(this.route.snapshot.queryParamMap.get('region')));
+  readonly returnTo = signal<'countries' | 'favorites'>(
+    this.route.snapshot.queryParamMap.get('returnTo') === 'favorites' ? 'favorites' : 'countries',
+  );
+  readonly returnPath = computed(() => this.returnTo() === 'favorites' ? '/favorites' : '/countries');
+  readonly returnLabel = computed(() => this.returnTo() === 'favorites' ? 'Volver a favoritos' : 'Volver al directorio');
+  readonly returnQueryParams = computed(() => ({
+    q: this.query().trim() || null,
+    p: this.page() > 1 ? this.page() : null,
+    region: this.region() === 'Todos' ? null : this.region(),
+  }));
   readonly country = computed(() => this.data.findByCode(this.code()));
   readonly similar = computed(() => {
     const selected = this.country();
@@ -39,6 +51,9 @@ export class CountryDetailPageComponent implements OnInit {
     });
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.query.set(params.get('q') ?? '');
+      this.page.set(readPage(params.get('p')));
+      this.region.set(readRegion(params.get('region')));
+      this.returnTo.set(params.get('returnTo') === 'favorites' ? 'favorites' : 'countries');
     });
     this.data.load().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (countries) => this.favorites.reconcile(countries),
@@ -54,4 +69,16 @@ export class CountryDetailPageComponent implements OnInit {
   formatNumber(value: number | null): string {
     return value === null ? 'No disponible' : new Intl.NumberFormat('es-MX').format(value);
   }
+}
+
+function readPage(value: string | null): number {
+  const page = Number(value);
+  return Number.isInteger(page) && page > 0 ? page : 1;
+}
+
+function readRegion(value: string | null): string {
+  const region = value?.trim();
+  return region && ['África', 'América', 'Asia', 'Europa', 'Oceanía', 'Antártida'].includes(region)
+    ? region
+    : 'Todos';
 }

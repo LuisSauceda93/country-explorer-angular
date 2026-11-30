@@ -12,7 +12,7 @@
       <ellipse cx="120" cy="98" rx="66" ry="76" />
       <path d="M48 98h144M58 65c37 17 87 17 124 0M58 131c37-17 87-17 124 0M120 22v152" />
     </svg>
-    <p><span></span>195 estados · 6 regiones</p>
+    <p><span></span>195 países · 6 regiones</p>
   </div>
 </section>
 
@@ -72,10 +72,22 @@
 
     @if (results().length) {
       <div class="country-grid" aria-live="polite">
-        @for (country of results(); track country.code) {
-          <app-country-card [country]="country" [query]="query()" />
+      @for (country of visibleResults(); track country.code) {
+          <app-country-card
+            [country]="country"
+            [query]="query()"
+            [page]="currentPage()"
+            [region]="selectedRegion()"
+          />
         }
       </div>
+      <p class="pagination-summary" aria-live="polite">{{ pageSummary() }}</p>
+      <app-pagination-controls
+        label="Paginación del directorio"
+        [page]="currentPage()"
+        [totalPages]="pageCount()"
+        (pageChange)="selectPage($event)"
+      />
     } @else {
       <div class="status-panel empty-state" role="status">
         <span aria-hidden="true">⌕</span>

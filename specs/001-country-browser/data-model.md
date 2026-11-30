@@ -14,7 +14,7 @@ propio del proyecto.
 | `alpha2Code` | cadena | Código ISO 3166-1 alpha-2; validar dos letras y usar como respaldo para la bandera si falta `flag` |
 | `alpha3Code` | cadena | Código ISO 3166-1 alpha-3; validar tres letras y usar como identidad estable |
 | `name` | cadena | Nombre común de respaldo y término de búsqueda |
-| `translations.spa.common` | cadena opcional | Nombre preferido en español cuando el proveedor lo incluya |
+| `translations.spa.common` o `translations.es.common` | cadena opcional | Nombre preferido en español cuando el proveedor lo incluya |
 | `flag` | cadena opcional | Emoji de bandera entregado por la API |
 | `region` | cadena o null | Rasgo categórico para mostrar y comparar |
 | `subregion` | cadena opcional | Dato geográfico del detalle |
@@ -32,11 +32,15 @@ El servicio de datos transforma cada registro externo en un modelo inmutable de 
 
 - `code`: `alpha3Code`
 - `alpha2`: `alpha2Code`
-- `commonName`: `translations.spa.common` cuando exista; en caso contrario, `name`
-- `searchTerms`: nombre en español, `name`, capitales y región, normalizados para ignorar
+- `commonName`: traducción española cuando exista; en caso contrario, nombre localizado mediante
+  el código ISO alpha-2 y, como último recurso, `name`
+- `searchTerms`: nombre en español, nombre original, capitales originales y localizadas, regiones
+  y subregiones en ambos idiomas, normalizados para ignorar
   mayúsculas, diacríticos y espacios externos
-- `region`, `subregion`, `capitals`, `population`, `area`
-- `languages`: nombres de idiomas disponibles
+- `region`: valor canónico del origen para comparación; `displayRegion` y `displaySubregion`:
+  textos localizados al español para la interfaz
+- `capitals`: nombres en español cuando exista una forma habitual; `population`, `area`
+- `languages`: nombres de idioma localizados al español mediante sus códigos ISO
 - `languageCount`: cantidad de identificadores de idioma únicos
 - `flagEmoji`: campo `flag`; si falta, se deriva de `alpha2`
 

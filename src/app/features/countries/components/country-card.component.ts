@@ -14,8 +14,17 @@ export class CountryCardComponent {
 
   readonly country = input.required<Country>();
   readonly query = input('');
+  readonly returnTo = input<'countries' | 'favorites'>('countries');
+  readonly page = input(1);
+  readonly region = input('Todos');
   readonly showFavoriteToggle = input(true);
   readonly isFavorite = computed(() => this.favorites.codes().includes(this.country().code));
+  readonly detailQueryParams = computed(() => ({
+    q: this.query().trim() || null,
+    p: this.page() > 1 ? this.page() : null,
+    region: this.region() === 'Todos' ? null : this.region(),
+    returnTo: this.returnTo(),
+  }));
 
   formatPopulation(value: number | null): string | null {
     return value === null ? null : new Intl.NumberFormat('es-MX').format(value);

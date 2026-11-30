@@ -31,6 +31,9 @@ presentan su nombre, bandera y datos geográficos principales.
    **Entonces** ve un mensaje de que no hay resultados y puede modificar la búsqueda.
 5. **Dado** que el directorio está disponible, **Cuando** selecciona una región,
    **Entonces** ve solo los países de esa región y puede combinar el filtro con su búsqueda.
+6. **Dado** que hay más de 24 resultados, **Cuando** avanza o retrocede entre páginas,
+   **Entonces** ve hasta 24 países por página y puede abrir un detalle y volver a la misma página,
+   búsqueda y región.
 
 ### Historia de usuario 2 - Entender países similares (Prioridad: P1)
 
@@ -144,16 +147,23 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
   DEBE sobrevivir una recarga del mismo navegador y no requerir una cuenta.
 - **FR-008**: El sistema DEBE incluir estados visibles de carga, error, reintento, búsqueda sin
   resultados, país no encontrado y favoritos vacíos.
-- **FR-009**: La interfaz DEBE estar en español. Los nombres de países se mostrarán en español
-  cuando el origen proporcione esa traducción y, si no, se usará el nombre común disponible.
-- **FR-010**: La navegación DEBE permitir volver desde el detalle y los favoritos al directorio sin
-  perder una búsqueda activa de forma inesperada.
+- **FR-009**: La interfaz y los metadatos visibles DEBEN estar en español. Los nombres de países
+  DEBEN preferir la traducción del origen y usar el nombre localizado por código ISO como respaldo;
+  regiones, subregiones e idiomas DEBEN mostrarse traducidos cuando se conozcan. Se conservarán
+  nombres originales solo para búsquedas, no como texto secundario visible.
+- **FR-010**: La navegación DEBE permitir volver desde un detalle a su lista de origen —el
+  directorio o Favoritos— conservando la búsqueda activa y el contexto de navegación.
 - **FR-011**: Los controles y la información DEBEN ser utilizables con teclado y tecnologías de
   asistencia, con nombres accesibles, foco visible y contraste WCAG AA.
 - **FR-012**: El proyecto entregado DEBE incluir una URL pública en Firebase y un repositorio con
   instrucciones reproducibles, decisiones, limitaciones y uso de IA.
-- **FR-013**: El directorio DEBE permitir filtrar por África, América, Asia, Europa y Oceanía,
+- **FR-013**: El directorio DEBE permitir filtrar por África, América, Asia, Europa, Oceanía y
+  Antártida,
   combinando la región elegida con la búsqueda activa. La opción «Todos» DEBE quitar el filtro.
+- **FR-014**: El directorio y Favoritos DEBEN paginar sus resultados en grupos de 24. Los cambios
+  de página DEBEN ser accesibles por teclado, anunciar la página actual, actualizar el parámetro
+  `p` de la URL y conservar página, búsqueda, filtro regional y origen al abrir un detalle y volver.
+  Una nueva búsqueda o región DEBE comenzar en la primera página.
 
 ### Entidades principales
 
@@ -193,7 +203,10 @@ confirmar que sigue guardado; después quitarlo y confirmar que desaparece.
 - El público de evaluación usa un navegador moderno y conexión a internet para abrir la app y
   obtener los datos desde `countries.dev`.
 - La interfaz del producto estará en español; los nombres de país usan una traducción disponible
-  o el nombre común de respaldo.
+  o la localización del código ISO como respaldo. Los metadatos se traducen para su presentación;
+  se conservan valores originales como términos de búsqueda y datos de comparación.
+- Directorio y Favoritos mostrarán hasta 24 registros por página. La página actual se comparte en
+  la URL para mantener el contexto al navegar a un detalle.
 - No hay autenticación, perfiles, sincronización entre dispositivos, filtros avanzados, gráfica,
   mapas ni contenido editorial en la primera versión.
 - La persistencia de favoritos es local al navegador. Borrar sus datos del sitio también elimina

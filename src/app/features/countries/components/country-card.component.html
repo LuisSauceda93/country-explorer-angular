@@ -2,14 +2,14 @@
   <a
     class="country-link"
     [routerLink]="['/countries', country().code]"
-    [queryParams]="query() ? { q: query() } : null"
+    [queryParams]="detailQueryParams()"
     [attr.aria-label]="'Ver detalles de ' + country().commonName"
   >
     <span class="flag" aria-hidden="true">{{ country().flagEmoji }}</span>
     <span class="country-copy">
       <strong>{{ country().commonName }}</strong>
       <span>
-        {{ country().region ?? 'Región no disponible' }}
+        {{ country().displayRegion ?? 'Región no disponible' }}
         @if (formatPopulation(country().population); as population) {
           <span aria-hidden="true"> · </span>Población: {{ population }}
         }

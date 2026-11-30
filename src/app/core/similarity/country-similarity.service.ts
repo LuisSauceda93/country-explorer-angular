@@ -60,8 +60,8 @@ export class CountrySimilarityService {
         similarity: same ? 1 : 0,
         contribution: 0,
         explanation: same
-          ? `Comparte la región ${candidate.region}.`
-          : `Pertenece a ${candidate.region}; el país seleccionado está en ${selected.region}.`,
+          ? `Comparte la región ${candidate.displayRegion ?? candidate.region}.`
+          : `Pertenece a ${candidate.displayRegion ?? candidate.region}; el país seleccionado está en ${selected.displayRegion ?? selected.region}.`,
       });
     }
     if (selected.languageCount !== null && candidate.languageCount !== null && maxLanguages > 0) {
@@ -71,7 +71,7 @@ export class CountrySimilarityService {
         label: 'Cantidad de idiomas',
         similarity: clamp(1 - difference / maxLanguages),
         contribution: 0,
-        explanation: `Tiene ${candidate.languageCount} idiomas disponibles (diferencia de ${difference}).`,
+        explanation: `Cuenta con ${candidate.languageCount} ${candidate.languageCount === 1 ? 'idioma' : 'idiomas'}; hay una diferencia de ${difference} respecto al país consultado.`,
       });
     }
     this.addNumericReason(reasons, 'population', 'Población', selected.population, candidate.population, populationRange);

@@ -14,12 +14,19 @@
   </div>
 } @else if (countries().length) {
   <section class="favorites-grid" aria-label="Lista de países favoritos">
-    @for (country of countries(); track country.code) {
+    @for (country of visibleCountries(); track country.code) {
       <div class="favorite-item">
-        <app-country-card [country]="country" [query]="query()" />
+        <app-country-card [country]="country" [query]="query()" [page]="currentPage()" returnTo="favorites" />
       </div>
     }
   </section>
+  <p class="pagination-summary" aria-live="polite">{{ pageSummary() }}</p>
+  <app-pagination-controls
+    label="Paginación de países favoritos"
+    [page]="currentPage()"
+    [totalPages]="pageCount()"
+    (pageChange)="selectPage($event)"
+  />
 } @else {
   <section class="status-panel empty-favorites" role="status">
     <span class="empty-heart" aria-hidden="true">♡</span>

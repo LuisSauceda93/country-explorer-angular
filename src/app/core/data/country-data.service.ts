@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { computed, inject, Service, signal } from '@angular/core';
 import { catchError, map, Observable, of, shareReplay, tap, throwError } from 'rxjs';
 import { Country, CountryDataState } from './country.model';
+import { spanishCapital, spanishCountryName, spanishLanguage, spanishRegion, spanishSubregion } from './country-localization';
 
 const COUNTRIES_URL =
   'https://countries.dev/countries?fields=name,translations,alpha2Code,alpha3Code,flag,region,subregion,capital,population,area,languages';
@@ -85,14 +86,18 @@ function normalizeCountry(value: unknown): Country | null {
   }
 
   const translations = isRecord(value['translations']) ? value['translations'] : null;
-  const spanish = translations && isRecord(translations['spa']) ? readString(translations['spa']['common']) : null;
-  const commonName = spanish ?? englishName;
+  const spanishTranslation = translations
+    ? readTranslation(translations['spa']) ?? readTranslation(translations['es'])
+    : null;
+  const commonName = spanishCountryName(alpha2, spanishTranslation, englishName);
   const languageRecords = Array.isArray(value['languages']) ? value['languages'] : [];
   const languageEntries = languageRecords.flatMap((item) => {
     if (!isRecord(item)) return [];
     const identity = readString(item['iso639_1']) ?? readString(item['iso639_2']) ?? readString(item['name']);
     const label = readString(item['name']);
-    return identity && label ? [{ identity: identity.toLowerCase(), label }] : [];
+    return identity && label
+      ? [{ identity: identity.toLowerCase(), label: spanishLanguage(identity, label) }]
+      : [];
   });
   const uniqueLanguages = [...new Map(languageEntries.map((item) => [item.identity, item.label])).values()];
   const capitalsValue = value['capital'];
@@ -103,6 +108,8 @@ function normalizeCountry(value: unknown): Country | null {
       : [];
   const region = readString(value['region']);
   const subregion = readString(value['subregion']);
+  const displayRegion = spanishRegion(region);
+  const displaySubregion = spanishSubregion(subregion);
   const population = readPositiveNumber(value['population']);
   const area = readPositiveNumber(value['area']);
 
@@ -111,16 +118,32 @@ function normalizeCountry(value: unknown): Country | null {
     alpha2,
     commonName,
     englishName,
-    searchTerms: [...new Set([commonName, englishName, region ?? '', ...capitals])].filter(Boolean),
+    searchTerms: [...new Set([
+      commonName,
+      englishName,
+      region ?? '',
+      displayRegion ?? '',
+      subregion ?? '',
+      displaySubregion ?? '',
+      ...capitals,
+      ...capitals.map(spanishCapital),
+    ])].filter(Boolean),
     flagEmoji: readString(value['flag']) ?? toFlagEmoji(alpha2),
     region,
+    displayRegion,
     subregion,
-    capitals,
+    displaySubregion,
+    capitals: capitals.map(spanishCapital),
     population,
     area,
     languages: uniqueLanguages,
     languageCount: uniqueLanguages.length ? uniqueLanguages.length : null,
   };
+}
+
+function readTranslation(value: unknown): string | null {
+  if (!isRecord(value)) return null;
+  return readString(value['common']) ?? readString(value['official']);
 }
 
 function readPositiveNumber(value: unknown): number | null {

@@ -1,4 +1,4 @@
-<a class="back-link" routerLink="/countries" [queryParams]="query() ? { q: query() } : null">← Volver al directorio</a>
+<a class="back-link" [routerLink]="returnPath()" [queryParams]="returnQueryParams()">← {{ returnLabel() }}</a>
 
 @if (state().status === 'idle' || state().status === 'loading') {
   <div class="status-panel" role="status" aria-live="polite">Cargando el perfil del país…</div>
@@ -6,25 +6,22 @@
   <div class="status-panel error-state" role="alert">
     <h1>No pudimos cargar este país</h1>
     <p>{{ dataErrorMessage() }}</p>
-    <a class="primary-button" routerLink="/countries" [queryParams]="query() ? { q: query() } : null">Volver al directorio</a>
+    <a class="primary-button" [routerLink]="returnPath()" [queryParams]="returnQueryParams()">{{ returnLabel() }}</a>
   </div>
 } @else if (!country()) {
   <div class="status-panel" role="status">
     <p class="eyebrow">País no encontrado</p>
     <h1>No encontramos ese código de país</h1>
     <p>Puede que el enlace esté incompleto o que el país ya no esté disponible.</p>
-    <a class="primary-button" routerLink="/countries" [queryParams]="query() ? { q: query() } : null">Explorar países</a>
+    <a class="primary-button" [routerLink]="returnPath()" [queryParams]="returnQueryParams()">{{ returnLabel() }}</a>
   </div>
 } @else {
   <article class="country-detail">
     <header class="country-hero">
       <span class="hero-flag" aria-hidden="true">{{ country()!.flagEmoji }}</span>
       <div class="hero-copy">
-        <p class="eyebrow">{{ country()!.region ?? 'Región no disponible' }} · {{ country()!.code }}</p>
+        <p class="eyebrow">{{ country()!.displayRegion ?? 'Región no disponible' }} · {{ country()!.code }}</p>
         <h1>{{ country()!.commonName }}</h1>
-        @if (country()!.englishName !== country()!.commonName) {
-          <p class="english-name">{{ country()!.englishName }}</p>
-        }
       </div>
       <button
         class="favorite-button"
@@ -45,14 +42,20 @@
       </div>
       <dl class="facts-grid">
         <div class="fact-card"><dt>Capital</dt><dd>{{ country()!.capitals.length ? country()!.capitals.join(', ') : 'No disponible' }}</dd></div>
-        <div class="fact-card"><dt>Región</dt><dd>{{ country()!.region ?? 'No disponible' }}</dd></div>
-        <div class="fact-card"><dt>Subregión</dt><dd>{{ country()!.subregion ?? 'No disponible' }}</dd></div>
+        <div class="fact-card"><dt>Región</dt><dd>{{ country()!.displayRegion ?? 'No disponible' }}</dd></div>
+        <div class="fact-card"><dt>Subregión</dt><dd>{{ country()!.displaySubregion ?? 'No disponible' }}</dd></div>
         <div class="fact-card"><dt>Población</dt><dd>{{ formatNumber(country()!.population) }}</dd></div>
         <div class="fact-card"><dt>Área</dt><dd>{{ country()!.area === null ? 'No disponible' : formatNumber(country()!.area) + ' km²' }}</dd></div>
         <div class="fact-card"><dt>Idiomas</dt><dd>{{ country()!.languages.length ? country()!.languages.join(', ') : 'No disponible' }}</dd></div>
       </dl>
     </section>
 
-    <app-similar-countries [items]="similar()" />
+    <app-similar-countries
+      [items]="similar()"
+      [query]="query()"
+      [returnTo]="returnTo()"
+      [page]="page()"
+      [region]="region()"
+    />
   </article>
 }

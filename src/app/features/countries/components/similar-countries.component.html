@@ -12,11 +12,11 @@
       @for (item of items(); track item.country.code) {
         <article class="similar-card">
           <div class="similar-topline">
-            <a [routerLink]="['/countries', item.country.code]" class="similar-country">
+            <a [routerLink]="['/countries', item.country.code]" [queryParams]="detailQueryParams()" class="similar-country">
               <span class="similar-flag" aria-hidden="true">{{ item.country.flagEmoji }}</span>
               <span>
                 <strong>{{ item.country.commonName }}</strong>
-                <small>{{ item.country.region ?? 'Región no disponible' }}</small>
+                <small>{{ item.country.displayRegion ?? 'Región no disponible' }}</small>
               </span>
             </a>
             <span class="score" [attr.aria-label]="item.score + ' de 100 de similitud'">{{ item.score }}<small>/100</small></span>

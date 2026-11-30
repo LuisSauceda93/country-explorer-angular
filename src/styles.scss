@@ -101,6 +101,13 @@ h2 {
   padding: 1.5rem;
 }
 
+.pagination-summary {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 1.25rem 0 0;
+  text-align: center;
+}
+
 .error-text {
   color: var(--error);
 }

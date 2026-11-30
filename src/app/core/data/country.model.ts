@@ -6,7 +6,9 @@ export interface Country {
   readonly searchTerms: readonly string[];
   readonly flagEmoji: string;
   readonly region: string | null;
+  readonly displayRegion: string | null;
   readonly subregion: string | null;
+  readonly displaySubregion: string | null;
   readonly capitals: readonly string[];
   readonly population: number | null;
   readonly area: number | null;

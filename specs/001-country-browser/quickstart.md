@@ -24,18 +24,22 @@ Abrir `http://localhost:4200/`.
 1. Confirmar que el directorio de países en español cargue desde `countries.dev` y muestre un
    nombre, región y emoji de bandera recibido. Comprobar que el estado de carga se distinga de un
    resultado vacío.
-2. Buscar `mexico` y luego `MÉXICO`; ambas búsquedas deben encontrar México. Buscar `Tokio` y
-   confirmar que aparece Japón; buscar una región y confirmar sus países. Buscar una cadena sin
+2. Buscar `méxico` y luego `MÉXICO`; ambas búsquedas deben encontrar México. Buscar `Tokio` y
+   confirmar que aparece Japón; buscar una región en español y confirmar sus países. Buscar una cadena sin
    coincidencias y confirmar que aparece un mensaje de resultados vacíos junto a un campo editable.
 3. Buscar un país y elegir una región; confirmar que los resultados cumplen ambos criterios.
    Seleccionar «Todos» debe quitar el filtro regional sin borrar el término de búsqueda.
+   Avanzar a la página siguiente y confirmar que aparezcan hasta 24 países. Abrir un detalle y
+   volver: deben conservarse la página, la búsqueda y la región seleccionadas.
 4. Abrir México. Confirmar que el detalle muestre los valores disponibles y que los valores
    faltantes no aparezcan como ceros inventados ni etiquetas vacías.
 5. Confirmar que aparezcan tres países similares cuando haya suficientes candidatos. Verificar
    que México esté excluido, las sugerencias conserven un orden estable y cada una tenga una
    explicación sencilla.
-6. Marcar México como favorito, abrir Favoritos, recargar y comprobar que siga guardado. Quitar el
-   favorito y verificar que el estado vacío ofrezca volver al directorio.
+6. Marcar México como favorito, abrir Favoritos y recargar para confirmar que siga guardado.
+   Abrir su detalle y volver; Favoritos debe seguir seleccionado y conservar la lista. Quitar el
+   favorito y verificar que el estado vacío ofrezca volver al directorio. Guardar más de 24 países
+   y confirmar que Favoritos también se divida en páginas y conserve la página al volver del detalle.
 7. Usar solo el teclado para recorrer la navegación, la búsqueda, los filtros, las filas de países, los
    controles de favoritos y los enlaces al detalle. Comprobar que el foco sea visible y los
    controles tengan nombres accesibles. Revisar las combinaciones de color según WCAG AA y el
