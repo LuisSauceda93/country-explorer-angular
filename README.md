@@ -1,8 +1,7 @@
 # Atlas de países
 
 Aplicación web para explorar países, consultar sus datos principales, comparar países similares y
-guardar favoritos en el navegador. Es un ejercicio técnico de 3–4 horas para el proceso de
-selección de Enacment, construido con Angular 22 y TypeScript estricto.
+guardar favoritos en el navegador. Construido con Angular 22 y TypeScript estricto.
 
 ## Entrega
 
